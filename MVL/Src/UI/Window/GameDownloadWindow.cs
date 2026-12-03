@@ -494,6 +494,7 @@ public partial class GameDownloadWindow : BaseWindow {
 		Action<double, string?>? extractProgress = null,
 		CancellationToken cancellationToken = default) {
 		var str = TranslationServer.Translate("正在扫描文件总数: {0}");
+		var invalidArchivePathMessage = TranslationServer.Translate("压缩包中的文件路径超出解压目录");
 		extractProgress?.Invoke(0, string.Format(str, 0));
 
 		const int bufferSize = 131072;
@@ -520,8 +521,9 @@ public partial class GameDownloadWindow : BaseWindow {
 		}
 
 		var extractedFiles = 0;
+		var extractionRoot = Path.GetFullPath(tempDir);
 		var pathComparer = OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
-		HashSet<string> createdDirs = [with(pathComparer), tempDir];
+		HashSet<string> createdDirs = [with(pathComparer), extractionRoot];
 		var dirLookup = createdDirs.GetAlternateLookup<ReadOnlySpan<char>>();
 
 		await using FileStream fs = new(filePath, FileMode.Open, FileAccess.Read, FileShare.Read, bufferSize, fileOpts);
@@ -542,7 +544,13 @@ public partial class GameDownloadWindow : BaseWindow {
 				continue;
 			}
 
-			var destPath = Path.Join(tempDir.AsSpan(), relativeNameSpan);
+			var destPath = Path.GetFullPath(Path.Join(extractionRoot.AsSpan(), relativeNameSpan));
+			var relativePath = Path.GetRelativePath(extractionRoot, destPath);
+			if (Path.IsPathRooted(relativePath) || relativePath == ".." ||
+				relativePath.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal) ||
+				relativePath.StartsWith(".." + Path.AltDirectorySeparatorChar, StringComparison.Ordinal)) {
+				throw new InvalidDataException(invalidArchivePathMessage);
+			}
 
 			switch (entry.EntryType) {
 				case TarEntryType.RegularFile: {
