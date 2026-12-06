@@ -31,9 +31,10 @@ script = ExtResource("5_x3qgb")
 [sub_resource type="Resource" id="Resource_asvws"]
 script = ExtResource("5_x3qgb")
 
-[node name="GameDownloadWindow" unique_id=101116669 node_paths=PackedStringArray("_releaseName", "_releasePath", "_folderButton", "_tooltip", "_fileDialog", "_contentContainer", "_downloadListContainer", "_loadingControl", "_progressBar", "_progressLabel", "_importButton") instance=ExtResource("1_42u7i")]
+[node name="GameDownloadWindow" unique_id=101116669 node_paths=PackedStringArray("_releaseLabel", "_releaseName", "_releasePath", "_folderButton", "_tooltip", "_fileDialog", "_contentContainer", "_downloadListContainer", "_loadingControl", "_progressBar", "_progressLabel", "_importButton") instance=ExtResource("1_42u7i")]
 script = ExtResource("2_x3qgb")
 _buttonGroup = ExtResource("3_x3qgb")
+_releaseLabel = NodePath("PanelContainer/VBoxContainer/Label")
 _releaseName = NodePath("PanelContainer/VBoxContainer/MarginContainer/VBoxContainer/VBoxContainer/LineEdit")
 _releasePath = NodePath("PanelContainer/VBoxContainer/MarginContainer/VBoxContainer/VBoxContainer2/HBoxContainer/LineEdit")
 _folderButton = NodePath("PanelContainer/VBoxContainer/MarginContainer/VBoxContainer/VBoxContainer2/HBoxContainer/Button")

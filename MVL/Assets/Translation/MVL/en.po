@@ -1295,3 +1295,63 @@ msgstr "Account validation timed out; forcing launch"
 
 msgid "无法验证账号，强制启动中"
 msgstr "Unable to validate account; forcing launch"
+
+#: Src/UI/Window/GameDownloadWindow.cs
+msgid "导入游戏"
+msgstr "Import Game"
+
+#: Src/UI/Window/GameDownloadWindow.cs
+msgid "校验失败"
+msgstr "Validation Failed"
+
+#: Src/UI/Window/GameDownloadWindow.cs
+msgid "导入失败"
+msgstr "Import Failed"
+
+#: Src/UI/Window/GameDownloadWindow.cs
+msgid "正在校验..."
+msgstr "Validating..."
+
+#: Src/Utils/Game/GameArchiveValidator.cs
+msgid "正在校验压缩包"
+msgstr "Validating archive"
+
+#: Src/Utils/Game/GameArchiveValidator.cs
+msgid "正在读取安装包"
+msgstr "Reading installer"
+
+#: Src/Utils/Game/GameArchiveValidator.cs
+msgid "校验完成"
+msgstr "Validation complete"
+
+#: Src/Utils/Game/GameArchiveValidator.cs
+msgid "文件不存在或为空"
+msgstr "File does not exist or is empty"
+
+#: Src/Utils/Game/GameArchiveValidator.cs
+msgid "不支持的文件格式"
+msgstr "Unsupported file format"
+
+#: Src/Utils/Game/GameArchiveValidator.cs
+msgid "压缩包中没有文件"
+msgstr "No files found in the archive"
+
+#: Src/Utils/Game/GameArchiveValidator.cs
+msgid "安装包中没有可导入的游戏文件"
+msgstr "No importable game files found in the installer"
+
+#: Src/Utils/Game/GameArchiveValidator.cs
+msgid "不是有效的游戏安装包"
+msgstr "Not a valid game installer"
+
+#: Src/UI/Window/GameDownloadWindow.cs
+msgid "不支持的压缩包格式"
+msgstr "Unsupported archive format"
+
+#: Src/UI/Window/GameDownloadWindow.cs
+msgid "未找到可用的游戏程序集"
+msgstr "No usable game assembly found"
+
+#: Src/Utils/Game/GameArchiveValidator.cs
+msgid "不是有效的游戏文件，缺少: {0}"
+msgstr "Not a valid game archive. Missing: {0}"

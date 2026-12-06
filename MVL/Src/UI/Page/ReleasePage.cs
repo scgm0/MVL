@@ -1,5 +1,8 @@
+using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 using Godot;
 using MVL.UI.Item;
 using MVL.UI.Window;
@@ -43,7 +46,21 @@ public partial class ReleasePage : MenuPage {
 		foreach (var path in files) {
 			if (DirAccess.DirExistsAbsolute(path)) {
 				list.Add(path);
-			} else if (FileAccess.FileExists(path)) { }
+				continue;
+			}
+
+			if (!File.Exists(path) || !IsSupportedArchive(path)) {
+				continue;
+			}
+
+			try {
+				var importedPath = await ImportArchiveAsync(path);
+				if (!string.IsNullOrEmpty(importedPath)) {
+					list.Add(importedPath);
+				}
+			} catch (Exception exception) {
+				Log.Error("导入游戏失败", exception);
+			}
 		}
 
 		if (list.Count <= 0) {
@@ -55,6 +72,27 @@ public partial class ReleasePage : MenuPage {
 
 		_installedGamesImport.Import -= UpdateList;
 		_installedGamesImport.Import += UpdateList;
+	}
+
+	private static bool IsSupportedArchive(string path) {
+#if GODOT_WINDOWS
+		return path.EndsWith(".exe", StringComparison.OrdinalIgnoreCase);
+#else
+		return path.EndsWith(".tar.gz", StringComparison.OrdinalIgnoreCase) ||
+			path.EndsWith(".tgz", StringComparison.OrdinalIgnoreCase);
+#endif
+	}
+
+	private async Task<string?> ImportArchiveAsync(string archivePath) {
+		var main = UI.Main.Instance;
+		if (main is null || _gameDownloadScene is null) {
+			return null;
+		}
+
+		var window = _gameDownloadScene.Instantiate<GameDownloadWindow>();
+		main.AddChild(window);
+		window.Hidden += window.QueueFree;
+		return await window.ImportArchiveAsync(archivePath);
 	}
 
 	private void UpdateList(List<string> gamePaths) {

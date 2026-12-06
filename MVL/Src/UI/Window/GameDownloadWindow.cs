@@ -31,6 +31,9 @@ public partial class GameDownloadWindow : BaseWindow {
 	private ButtonGroup? _buttonGroup;
 
 	[Export]
+	private Label? _releaseLabel;
+
+	[Export]
 	private LineEdit? _releaseName;
 
 	[Export]
@@ -70,6 +73,10 @@ public partial class GameDownloadWindow : BaseWindow {
 
 	private Dictionary<GameVersion, GameRelease>? _releases;
 
+	private bool _importMode;
+	private string? _importArchivePath;
+	private string? _importResult;
+	private TaskCompletionSource<string?>? _importCompletion;
 	private DirAccess? _downloadTmp;
 	private CancellationTokenSource? _cancellation;
 	private string? _lastException;
@@ -77,6 +84,7 @@ public partial class GameDownloadWindow : BaseWindow {
 	public override void _Ready() {
 		base._Ready();
 		NullExceptionHelper.NotNull(_buttonGroup,
+			_releaseLabel,
 			_releaseName,
 			_releasePath,
 			_folderButton,
@@ -192,7 +200,7 @@ public partial class GameDownloadWindow : BaseWindow {
 			return;
 		}
 
-		if (_buttonGroup!.GetPressedButton() is null) {
+		if (!_importMode && _buttonGroup!.GetPressedButton() is null) {
 			OkButton!.Disabled = true;
 			_tooltip!.Text = "请选择版本";
 			_tooltip.Modulate = Colors.Red;
@@ -210,6 +218,7 @@ public partial class GameDownloadWindow : BaseWindow {
 	}
 
 	public override void _ExitTree() {
+		_importCompletion?.TrySetResult(null);
 		_downloadTmp?.Dispose();
 		_downloadTmp = null;
 		_cancellation?.Dispose();
@@ -217,6 +226,11 @@ public partial class GameDownloadWindow : BaseWindow {
 	}
 
 	private async void OkButtonOnPressed() {
+		if (_importMode) {
+			await ImportLocalArchiveAsync();
+			return;
+		}
+
 		_loadingControl!.Show();
 		_contentContainer!.Hide();
 		_progressBar!.Show();
@@ -407,6 +421,203 @@ public partial class GameDownloadWindow : BaseWindow {
 		Log.Info("提取游戏完成");
 		await Hide();
 		InstallGame?.Invoke(Path.Combine(outputDir, name));
+	}
+
+	public async Task<string?> ImportArchiveAsync(string archivePath) {
+		_importMode = true;
+		_importArchivePath = archivePath;
+		_importResult = null;
+		_importCompletion = new(TaskCreationOptions.RunContinuationsAsynchronously);
+		Hidden += ImportWindowOnHidden;
+		_lastException = null;
+		SetImportMode(true);
+		_loadingControl!.Show();
+		_progressBar!.Show();
+		_progressBar.Value = 0;
+		_progressLabel!.Text = "正在校验...";
+		_contentContainer!.Hide();
+		TitleLabel!.Text = "校验中...";
+		OkButton!.Disabled = true;
+		CancelButton!.Show();
+		CancelButton!.Disabled = false;
+
+		_cancellation?.Dispose();
+		_cancellation = new();
+
+		try {
+			await Show();
+			await GameArchiveValidator.ValidateAsync(archivePath, UpdateProgress, _cancellation.Token);
+			_cancellation.Token.ThrowIfCancellationRequested();
+
+			_loadingControl.Hide();
+			_progressBar.Hide();
+			_contentContainer.Show();
+			TitleLabel.Text = "导入游戏";
+			_releaseName!.Text = GetDefaultImportName(archivePath);
+			_releasePath!.Text = Main.BaseConfig.ReleaseFolder;
+			ValidateInputs();
+			return await _importCompletion.Task;
+		} catch (OperationCanceledException) {
+			Log.Info("取消校验游戏文件");
+			return null;
+		} catch (Exception exception) {
+			Log.Error("校验游戏文件失败", exception);
+			if (_cancellation is null || _cancellation.IsCancellationRequested) {
+				return null;
+			}
+
+			ShowImportError("校验失败", exception.Message);
+			return await _importCompletion.Task;
+		} finally {
+			_importMode = false;
+			_importArchivePath = null;
+			_importResult = null;
+			_importCompletion = null;
+			_cancellation?.Dispose();
+			_cancellation = null;
+		}
+	}
+
+	private async Task ImportLocalArchiveAsync() {
+		if (_importArchivePath is null) {
+			return;
+		}
+
+		var path = _releasePath!.Text.NormalizePath();
+		var name = _releaseName!.Text;
+		var targetPath = Path.Combine(path, name).NormalizePath();
+		var targetExisted = Directory.Exists(targetPath);
+		var tempPath = Path.Combine(path, $".import-{Guid.NewGuid():N}");
+
+		_loadingControl!.Show();
+		_contentContainer!.Hide();
+		_progressBar!.Show();
+		_progressBar.Value = 0;
+		_progressLabel!.Text = string.Empty;
+		TitleLabel!.Text = "提取中...";
+		OkButton!.Disabled = true;
+		_importButton!.Disabled = true;
+		CancelButton!.Show();
+		CancelButton!.Disabled = false;
+
+		_cancellation?.Dispose();
+		_cancellation = new();
+
+		try {
+			Directory.CreateDirectory(tempPath);
+			if (_importArchivePath.EndsWith(".tar.gz", StringComparison.OrdinalIgnoreCase) ||
+				_importArchivePath.EndsWith(".tgz", StringComparison.OrdinalIgnoreCase)) {
+				await ExtractTarGzAsync(_importArchivePath, tempPath, UpdateProgress, _cancellation.Token);
+			}
+#if GODOT_WINDOWS
+			else if (_importArchivePath.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) {
+				await ExtractInnoSetupAsync(_importArchivePath, tempPath, UpdateProgress, _cancellation.Token);
+			}
+#endif
+			else {
+				throw new NotSupportedException("不支持的压缩包格式");
+			}
+
+			_cancellation.Token.ThrowIfCancellationRequested();
+			if (!GameVersion.TryFromGamePath(tempPath, out _)) {
+				throw new InvalidDataException("未找到可用的游戏程序集");
+			}
+
+			TitleLabel!.Text = "移动中...";
+			CancelButton!.Disabled = true;
+			await DirMoveAsync(tempPath, targetPath, true, UpdateProgress);
+			_importResult = targetPath;
+			await Hide();
+		} catch (OperationCanceledException) {
+			Log.Info("取消导入游戏");
+		} catch (Exception exception) {
+			Log.Error("导入游戏失败", exception);
+			if (!targetExisted && Directory.Exists(targetPath)) {
+				Directory.Delete(targetPath, true);
+			}
+
+			if (_cancellation is null || _cancellation.IsCancellationRequested) {
+				return;
+			}
+
+			_importResult = null;
+			ShowImportError("导入失败", exception.Message);
+		} finally {
+			_cancellation?.Dispose();
+			_cancellation = null;
+			if (Directory.Exists(tempPath)) {
+				Directory.Delete(tempPath, true);
+			}
+		}
+	}
+
+	private void ImportWindowOnHidden() {
+		if (!_importMode) {
+			return;
+		}
+
+		var result = _importResult;
+		_importResult = null;
+		_importCompletion?.TrySetResult(result);
+	}
+
+	private void ShowImportError(string title, string message) {
+		_loadingControl!.Hide();
+		_progressBar!.Hide();
+		_contentContainer!.Show();
+		_releaseLabel!.Text = title;
+		TitleLabel!.Text = title;
+
+		var nameContainer = _releaseName!.GetParent<Control>();
+		nameContainer?.Hide();
+		var pathContainer = _releasePath!.GetParent<Control>()?.GetParent<Control>();
+		pathContainer?.Hide();
+		_downloadListContainer!.GetParent<Control>()?.Hide();
+
+		_tooltip!.Text = message;
+		_tooltip.Modulate = Colors.Red;
+		_tooltip.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+		_tooltip.HorizontalAlignment = HorizontalAlignment.Center;
+		_tooltip.VerticalAlignment = VerticalAlignment.Center;
+		_tooltip.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+		_tooltip.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
+
+		OkButton!.Disabled = true;
+		OkButton.Hide();
+		CancelButton!.Show();
+		CancelButton.Disabled = false;
+	}
+
+	private void SetImportMode(bool enabled) {
+		_releaseLabel!.Text = enabled ? "导入游戏" : "选择游戏版本";
+		var list = _downloadListContainer!.GetParent<Control>();
+		if (list is not null) {
+			if (enabled) {
+				list.Hide();
+			} else {
+				list.Show();
+			}
+		}
+
+		_importButton!.Visible = !enabled;
+	}
+
+	private static string GetDefaultImportName(string archivePath) {
+		var name = Path.GetFileName(archivePath);
+		if (name.EndsWith(".tar.gz", StringComparison.OrdinalIgnoreCase)) {
+			name = name[..^7];
+		} else if (name.EndsWith(".tgz", StringComparison.OrdinalIgnoreCase)) {
+			name = name[..^4];
+		} else {
+			name = Path.GetFileNameWithoutExtension(name);
+		}
+
+		var index = name.LastIndexOf('_');
+		if (index >= 0 && index < name.Length - 1) {
+			name = name[(index + 1)..];
+		}
+
+		return name;
 	}
 
 	private void ButtonGroupOnPressed(BaseButton button) {

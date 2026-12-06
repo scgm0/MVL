@@ -1244,3 +1244,63 @@ msgstr ""
 
 msgid "无法验证账号，强制启动中"
 msgstr ""
+
+#: Src/UI/Window/GameDownloadWindow.cs
+msgid "导入游戏"
+msgstr ""
+
+#: Src/UI/Window/GameDownloadWindow.cs
+msgid "校验失败"
+msgstr ""
+
+#: Src/UI/Window/GameDownloadWindow.cs
+msgid "导入失败"
+msgstr ""
+
+#: Src/UI/Window/GameDownloadWindow.cs
+msgid "正在校验..."
+msgstr ""
+
+#: Src/Utils/Game/GameArchiveValidator.cs
+msgid "正在校验压缩包"
+msgstr ""
+
+#: Src/Utils/Game/GameArchiveValidator.cs
+msgid "正在读取安装包"
+msgstr ""
+
+#: Src/Utils/Game/GameArchiveValidator.cs
+msgid "校验完成"
+msgstr ""
+
+#: Src/Utils/Game/GameArchiveValidator.cs
+msgid "文件不存在或为空"
+msgstr ""
+
+#: Src/Utils/Game/GameArchiveValidator.cs
+msgid "不支持的文件格式"
+msgstr ""
+
+#: Src/Utils/Game/GameArchiveValidator.cs
+msgid "压缩包中没有文件"
+msgstr ""
+
+#: Src/Utils/Game/GameArchiveValidator.cs
+msgid "安装包中没有可导入的游戏文件"
+msgstr ""
+
+#: Src/Utils/Game/GameArchiveValidator.cs
+msgid "不是有效的游戏安装包"
+msgstr ""
+
+#: Src/UI/Window/GameDownloadWindow.cs
+msgid "不支持的压缩包格式"
+msgstr ""
+
+#: Src/UI/Window/GameDownloadWindow.cs
+msgid "未找到可用的游戏程序集"
+msgstr ""
+
+#: Src/Utils/Game/GameArchiveValidator.cs
+msgid "不是有效的游戏文件，缺少: {0}"
+msgstr ""
