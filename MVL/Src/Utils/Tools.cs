@@ -14,6 +14,7 @@ using System.Threading.Tasks;
 using CSemVer;
 using Flurl.Http;
 using Godot;
+using MVL.Utils.Launch;
 using Mono.Cecil;
 using Nerdbank.MessagePack;
 using FileAccess = Godot.FileAccess;
@@ -41,16 +42,39 @@ public static class Tools {
 	public static MessagePackSerializer PackSerializer { get; } = new();
 	public static bool IsEditorHint { get; } = Engine.IsEditorHint();
 	public static string UserAgent { get; } = $"MVL/{BuildInfo.InformationalVersion} ({OS.GetName()} {SystemInfo.OSVersion}; {RuntimeInformation.OSArchitecture})";
-	public static string DotNetPath { get; } = GetDotNetExecutablePath();
+	public static string DotNetPath { get; private set; } = GetDotNetExecutablePath();
+
+	public static void RefreshDotNetPath() { DotNetPath = GetDotNetExecutablePath(); }
 
 	public static string GetDotNetExecutablePath() {
 #if GODOT_WINDOWS
-		var programFiles = System.Environment.GetEnvironmentVariable("ProgramW6432")
+		var programW6432 = System.Environment.GetEnvironmentVariable("ProgramW6432");
+		var programFiles = System.Environment.GetEnvironmentVariable("ProgramFiles")
 			?? System.Environment.GetFolderPath(System.Environment.SpecialFolder.ProgramFiles);
-		var x64Path = Path.Combine(programFiles, "dotnet", "dotnet.exe");
+		var localAppData = System.Environment.GetFolderPath(System.Environment.SpecialFolder.LocalApplicationData);
+		string[] candidates = [
+			Path.Combine(programW6432 ?? programFiles, "dotnet", "dotnet.exe"),
+			Path.Combine(programFiles, "dotnet", "dotnet.exe"),
+			Path.Combine(localAppData, "Microsoft", "dotnet", "dotnet.exe")
+		];
 
-		if (File.Exists(x64Path)) {
-			return x64Path;
+		foreach (var candidate in candidates) {
+			if (!string.IsNullOrEmpty(candidate) && File.Exists(candidate)) {
+				return candidate;
+			}
+		}
+#elif GODOT_LINUXBSD
+		var home = System.Environment.GetFolderPath(System.Environment.SpecialFolder.UserProfile);
+		string[] candidates = [
+			"/usr/bin/dotnet",
+			"/usr/share/dotnet/dotnet",
+			Path.Combine(home, ".dotnet", "dotnet")
+		];
+
+		foreach (var candidate in candidates) {
+			if (File.Exists(candidate)) {
+				return candidate;
+			}
 		}
 #endif
 
@@ -199,66 +223,81 @@ public static class Tools {
 	}
 
 	public static async Task<bool> HasRequiredDotNetVersionInstalledAsync(Version targetFrameworkVersion) {
+		return (await CheckDotNetAsync(targetFrameworkVersion)).Success;
+	}
+
+	public static async Task<DotNetCheckResult> CheckDotNetAsync(Version targetFrameworkVersion) {
+		var result = new DotNetCheckResult {
+			Success = false,
+			RequiredVersion = targetFrameworkVersion,
+			DotNetPath = DotNetPath
+		};
+
 		try {
-			if (await IsDotNetX64Async()) {
-				return await HasMatchingRuntimeAsync(targetFrameworkVersion);
+			var info = await ExecuteDotNetCommandAsync("--info");
+			if (string.IsNullOrEmpty(info)) {
+				Log.Warn("无法执行 dotnet --info");
+				return result with { FailureReason = "无法执行 dotnet --info（可能未安装或不在 PATH 中）" };
 			}
 
-			Log.Warn("检测到DotNet，但其架构不是x64");
-			return false;
+			var isX64 = info.Contains("Architecture: x64", StringComparison.OrdinalIgnoreCase);
+			result = result with { IsX64 = isX64, RawInfo = info };
+
+			if (!isX64) {
+				Log.Warn("检测到DotNet，但其架构不是x64");
+				return result with { FailureReason = "检测到的 dotnet 不是 x64 架构" };
+			}
+
+			var runtimes = await ExecuteDotNetCommandAsync("--list-runtimes");
+			if (string.IsNullOrEmpty(runtimes)) {
+				return result with { FailureReason = "无法执行 dotnet --list-runtimes" };
+			}
+
+			var lines = runtimes
+				.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+				.Where(line => line.Contains("Microsoft.NETCore.App", StringComparison.OrdinalIgnoreCase))
+				.ToArray();
+
+			var matching = lines.Where(line => {
+				var parts = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+				return parts.Length >= 2 &&
+					SVersion.TryParse(parts[1], out var installedVersion) &&
+					installedVersion.Major == targetFrameworkVersion.Major;
+			}).ToArray();
+
+			foreach (var line in lines) {
+				Log.Debug($"检测到运行时: {line}");
+			}
+
+			foreach (var line in matching) {
+				Log.Info($"检测到可用的运行时: {line}");
+			}
+
+			return result with {
+				Success = matching.Length > 0,
+				InstalledRuntimes = lines,
+				MatchingRuntimes = matching,
+				RawRuntimes = runtimes,
+				FailureReason = matching.Length == 0
+					? $"未找到 Microsoft.NETCore.App {targetFrameworkVersion.Major}.x 运行时"
+					: null
+			};
 		} catch (Exception e) {
 			Log.Error("检查DotNet环境失败", e);
-			return false;
+			return result with { FailureReason = e.Message };
 		}
-	}
-
-	static private async Task<bool> IsDotNetX64Async() {
-		var output = await ExecuteDotNetCommandAsync("--info");
-
-		return !string.IsNullOrEmpty(output) && output.Contains("Architecture: x64", StringComparison.OrdinalIgnoreCase);
-	}
-
-	static private async Task<bool> HasMatchingRuntimeAsync(Version targetFrameworkVersion) {
-		using var process = CreateDotNetProcess("--list-runtimes");
-		process.Start();
-
-		var has = false;
-		while (await process.StandardOutput.ReadLineAsync() is { } line) {
-			Log.Debug($"检测到运行时: {line}");
-			if (!line.Contains("Microsoft.NETCore.App", StringComparison.OrdinalIgnoreCase)) {
-				continue;
-			}
-
-			var parts = line.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
-			if (parts.Length < 2) {
-				continue;
-			}
-
-			var versionString = parts[1];
-
-			if (!SVersion.TryParse(versionString, out var installedVersion)) {
-				continue;
-			}
-
-			if (installedVersion.Major != targetFrameworkVersion.Major) {
-				continue;
-			}
-
-			Log.Info($"检测到可用的运行时: {parts[0]} {versionString}");
-			has = true;
-		}
-
-		await process.WaitForExitAsync();
-		return has;
 	}
 
 	static private async Task<string?> ExecuteDotNetCommandAsync(string arguments) {
 		using var process = CreateDotNetProcess(arguments);
 		process.Start();
 
-		var output = await process.StandardOutput.ReadToEndAsync();
+		var outputTask = process.StandardOutput.ReadToEndAsync();
+		var errorTask = process.StandardError.ReadToEndAsync();
+		await Task.WhenAll(outputTask, errorTask);
 		await process.WaitForExitAsync();
 
+		var output = outputTask.Result + errorTask.Result;
 		if (process.ExitCode == 0) {
 			return output;
 		}

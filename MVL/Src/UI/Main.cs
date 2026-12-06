@@ -7,7 +7,6 @@ using System.Linq;
 using System.Net;
 using System.Text;
 using System.Text.Json;
-using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Flurl.Http;
 using Godot;
@@ -20,6 +19,7 @@ using MVL.Utils.Config;
 using MVL.Utils.Extensions;
 using MVL.Utils.Game;
 using MVL.Utils.Help;
+using MVL.Utils.Launch;
 using SharedLibrary;
 using HttpClient = System.Net.Http.HttpClient;
 
@@ -30,6 +30,8 @@ public partial class Main : NativeWindowUtility {
 		BaseConfig.Load(Paths.BaseConfigPath);
 
 	private InstalledGamesImport? _installedGamesImport;
+	private LaunchWindow? _launchWindow;
+	private bool _restoreWindowOnGameExit;
 
 	[Export]
 	private PackedScene? _loginWindowScene;
@@ -45,6 +47,9 @@ public partial class Main : NativeWindowUtility {
 
 	[Export]
 	private PackedScene? _modpackSettingWindowScene;
+
+	[Export]
+	private PackedScene? _launchWindowScene;
 
 	[Export]
 	private Button? _minButton;
@@ -672,188 +677,72 @@ public partial class Main : NativeWindowUtility {
 	}
 
 	public async Task StartGame(ModpackConfig modpackConfig) {
-		CurrentRunModpack = modpackConfig;
-		var releaseInfo = modpackConfig.ReleaseInfo;
-		if (releaseInfo is null) {
-			GameExitEvent?.Invoke();
+		if (CurrentRunModpack is not null || _launchWindow is not null) {
+			return;
+		}
+
+		_launchWindowScene.NotNull();
+		var window = _launchWindowScene.Instantiate<LaunchWindow>();
+		window.ModpackConfig = modpackConfig;
+		window.LaunchSucceeded += OnLaunchSucceeded;
+		window.LaunchAborted += () => {
 			CurrentRunModpack = null;
-			Log.Error("ReleaseInfo为空");
-			return;
-		}
-
-		var gameDotnetVersion = await Tools.GetTargetFrameworkAsync(Path.Combine(releaseInfo.Path, "VintagestoryAPI.dll"));
-		Log.Info($"游戏目标框架: {gameDotnetVersion.Version} VSRun目标框架: {Tools.VSRunTargetFramework}");
-		var targetFramework = gameDotnetVersion.Version >= Tools.VSRunTargetFramework
-			? gameDotnetVersion.Version
-			: Tools.VSRunTargetFramework;
-		var hasDotnet = await Tools.HasRequiredDotNetVersionInstalledAsync(targetFramework);
-		if (!hasDotnet) {
-			var confirmationWindow = _confirmationWindowScene!.Instantiate<ConfirmationWindow>();
-			confirmationWindow.Modulate = Colors.Transparent;
-			confirmationWindow.Message =
-				string.Format(
-					Tr(
-						"""
-						需要安装 [b].NET {1} (x64)[/b] 运行时
-						请点击链接下载并安装：
-						[color=#3c7fe1][url]https://dotnet.microsoft.com/download/dotnet/{1}[/url][/color]
-						是否尝试强制启动游戏？
-						"""),
-					releaseInfo.Version.ShortGameVersion,
-					Tools.VSRunTargetFramework);
-			confirmationWindow.Hidden += confirmationWindow.QueueFree;
-			confirmationWindow.Confirm += async () => {
-				confirmationWindow.OkButton?.Disabled = true;
-				await confirmationWindow.Hide();
-				StartGame(releaseInfo.Path, modpackConfig.Path!, modpackConfig.Command, modpackConfig.MainAssembly);
-			};
-			confirmationWindow.Cancel += () => {
+			if (CurrentGameProcess is null) {
 				GameExitEvent?.Invoke();
-				CurrentRunModpack = null;
-			};
-			AddChild(confirmationWindow);
-			await confirmationWindow.Show();
-			return;
-		}
-
-		if (!string.IsNullOrEmpty(BaseConfig.CurrentAccount)) {
-			var validate = await ValidateSessionKeyWithServer(Accounts[BaseConfig.CurrentAccount]);
-			if (!validate) {
-				var confirmationWindow = _confirmationWindowScene!.Instantiate<ConfirmationWindow>();
-				confirmationWindow.Modulate = Colors.Transparent;
-				confirmationWindow.Message =
-					string.Format(
-						Tr(
-							"""
-							[b]{0}[/b] 的账号信息已失效，需要重新登录
-							是否尝试强制启动游戏？
-							"""),
-						BaseConfig.CurrentAccount);
-				confirmationWindow.Hidden += confirmationWindow.QueueFree;
-				confirmationWindow.Confirm += async () => {
-					confirmationWindow.OkButton?.Disabled = true;
-					await confirmationWindow.Hide();
-					StartGame(releaseInfo.Path, modpackConfig.Path!, modpackConfig.Command, modpackConfig.MainAssembly);
-				};
-				confirmationWindow.Cancel += () => {
-					GameExitEvent?.Invoke();
-					CurrentRunModpack = null;
-				};
-				AddChild(confirmationWindow);
-				await confirmationWindow.Show();
-				return;
 			}
-		}
+		};
+		window.RetryRequested += () => RetryLaunch(modpackConfig);
+		window.Hidden += () => {
+			if (_launchWindow == window) {
+				_launchWindow = null;
+			}
+		};
 
-		StartGame(releaseInfo.Path, modpackConfig.Path!, modpackConfig.Command, modpackConfig.MainAssembly);
+		_launchWindow = window;
+		CurrentRunModpack = modpackConfig;
+		AddChild(window);
+		await window.Show();
 	}
 
-	static private readonly Regex StartupHooksPattern = StartupHooksRegex();
-
-	static private string ExtractStartupHooks(ref string command) {
-		var match = StartupHooksPattern.Match(command);
-		if (!match.Success) {
-			return string.Empty;
-		}
-
-		var value = match.Groups["value"].Value.Trim('"', '\'');
-		command = command.Remove(match.Index, match.Length);
-		return value;
+	public async void RetryLaunch(ModpackConfig modpackConfig) {
+		var window = _launchWindow;
+		_launchWindow = null;
+		window?.QueueFree();
+		CurrentRunModpack = null;
+		CurrentGameProcess = null;
+		await StartGame(modpackConfig);
 	}
 
-	static private void AddHooks(List<string> hooks, string? value) {
-		if (string.IsNullOrWhiteSpace(value)) {
-			return;
-		}
-
-		var span = value.AsSpan();
-		while (true) {
-			var index = span.IndexOf(Path.PathSeparator);
-			if (index < 0) {
-				if (!span.IsEmpty) {
-					hooks.Add(span.ToString());
-				}
-
-				return;
-			}
-
-			if (index > 0) {
-				hooks.Add(span[..index].ToString());
-			}
-
-			span = span[(index + 1)..];
-		}
+	private void OnLaunchSucceeded(LaunchProcess launchProcess) {
+		CurrentGameProcess = launchProcess.Process;
+		_restoreWindowOnGameExit = true;
+		Tools.SceneTree.Root.Minimize();
+		_ = WatchGameProcessAsync(launchProcess);
 	}
 
-	public static void StartGame(
-		string gamePath,
-		string dataPath,
-		string command,
-		string assembleName) {
+	private async Task WatchGameProcessAsync(LaunchProcess launchProcess) {
 		try {
-			GC.Collect(GC.MaxGeneration, GCCollectionMode.Forced);
-			GC.WaitForPendingFinalizers();
-			var tmp = CopyVsRun();
-			if (string.IsNullOrEmpty(command)) {
-				command = "%command%";
-			} else if (!command.Contains("%command%", StringComparison.Ordinal)) {
-				command = "%command% " + command;
-			}
-
-			if (string.IsNullOrEmpty(assembleName)) {
-				assembleName = "Vintagestory.dll";
-			}
-
-			var mainAssembly = assembleName.Replace("%game_path%", gamePath).Replace("%data_path%", dataPath);
-			var vsRunHook = Path.Combine(tmp.GetCurrentDir(), "VSRun.dll").NormalizePath();
-			command = command.Replace("%game_path%", gamePath)
-				.Replace("%tmp_path%", tmp.GetCurrentDir())
-				.Replace("%data_path%", dataPath);
-
-			var environment = LaunchEnvironment.Extract(ref command);
-			var packHooks = ExtractStartupHooks(ref command);
-			List<string> startupHooks = [vsRunHook];
-			AddHooks(startupHooks, packHooks);
-			if (environment.Remove("DOTNET_STARTUP_HOOKS", out var environmentHooks)) {
-				AddHooks(startupHooks, environmentHooks);
-			}
-
-			environment["DOTNET_STARTUP_HOOKS"] =
-				string.Join(Path.PathSeparator, startupHooks.Distinct(LaunchEnvironment.NameComparer));
-			command = command.Replace("%command%", $"\"{Tools.DotNetPath}\" \"{vsRunHook}\"");
-
-			var process = VsRun(new() {
-					VintageStoryPath = gamePath,
-					VintageStoryDataPath = dataPath,
-					AssemblyPath = mainAssembly,
-					ExecutableType = ExecutableTypeEnum.StartGame,
-					Account = string.IsNullOrEmpty(BaseConfig.CurrentAccount) ? null : Accounts[BaseConfig.CurrentAccount]
-				},
-				command,
-				environment);
-
-			if (process is null) {
-				GameExitEvent?.Invoke();
-				tmp.Dispose();
-				CurrentRunModpack = null;
-				return;
-			}
-
-			CurrentGameProcess = process;
-			process.Exited += (_, _) => {
-				Log.Info("游戏进程已退出");
-				GameExitEvent?.Invoke();
-				tmp.Dispose();
-				process.Dispose();
-				CurrentGameProcess = null;
-				CurrentRunModpack = null;
-			};
-		} catch (Exception e) {
-			GameExitEvent?.Invoke();
-			Log.Error(e);
+			await launchProcess.ExitedTask;
+		} catch (Exception exception) {
+			Log.Error(exception);
 		}
+
+		Log.Info("游戏进程已退出");
+		launchProcess.Dispose();
+		CurrentGameProcess = null;
+		CurrentRunModpack = null;
+		GameExitEvent?.Invoke();
+
+		var restoreWindow = _restoreWindowOnGameExit;
+		_restoreWindowOnGameExit = false;
+		if (!restoreWindow) {
+			return;
+		}
+
+		Dispatcher.SynchronizationContext.Post(_ => {
+			Tools.SceneTree.Root.Mode = Godot.Window.ModeEnum.Windowed;
+			Tools.SceneTree.Root.GrabFocus();
+		}, null);
 	}
 
-	[GeneratedRegex("""DOTNET_STARTUP_HOOKS=(?<value>"[^"]*"|'[^']*'|\S+)""", RegexOptions.Compiled)]
-	static private partial Regex StartupHooksRegex();
 }

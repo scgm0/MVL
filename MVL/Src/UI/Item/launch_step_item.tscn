@@ -1,0 +1,67 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://Src/UI/Item/LaunchStepItem.cs" id="1_launch_step"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_step"]
+content_margin_left = 10.0
+content_margin_top = 8.0
+content_margin_right = 10.0
+content_margin_bottom = 8.0
+bg_color = Color(0.12, 0.12, 0.12, 0.65)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[node name="LaunchStepItem" type="PanelContainer" node_paths=PackedStringArray("_icon", "_title", "_status", "_detail", "_actions")]
+custom_minimum_size = Vector2(0, 48)
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_step")
+script = ExtResource("1_launch_step")
+_icon = NodePath("HBoxContainer/Icon")
+_title = NodePath("HBoxContainer/Info/Title")
+_status = NodePath("HBoxContainer/Info/Status")
+_detail = NodePath("HBoxContainer/Info/Detail")
+_actions = NodePath("HBoxContainer/Info/Actions")
+
+[node name="HBoxContainer" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Icon" type="TextureRect" parent="HBoxContainer"]
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Info" type="VBoxContainer" parent="HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="Title" type="Label" parent="HBoxContainer/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "步骤"
+
+[node name="Status" type="Label" parent="HBoxContainer/Info"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "等待中"
+autowrap_mode = 2
+
+[node name="Detail" type="RichTextLabel" parent="HBoxContainer/Info"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/normal_font_size = 13
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+autowrap_mode = 2
+
+[node name="Actions" type="HBoxContainer" parent="HBoxContainer/Info"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 8

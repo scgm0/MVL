@@ -35,6 +35,16 @@ public record ModInfo : IComparable<ModInfo> {
 	public const string JsonName = "modinfo.json";
 	public const string IconName = "modicon.png";
 
+	static private readonly HashSet<string> SystemModIds = [
+		with(StringComparer.OrdinalIgnoreCase),
+		"game",
+		"survival",
+		"essentials",
+		"creative"
+	];
+
+	public static bool IsSystemModId(string modId) => SystemModIds.Contains(modId);
+
 	public int CompareTo(ModInfo? other) {
 		if (other is null) {
 			return 1;

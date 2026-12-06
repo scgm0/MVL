@@ -25,6 +25,7 @@
 [ext_resource type="PackedScene" uid="uid://d0bdto738ug2l" path="res://Src/UI/Page/info_page.tscn" id="20_53u4p"]
 [ext_resource type="PackedScene" uid="uid://vbu26hqxpm53" path="res://Src/UI/Page/multiplayer_page.tscn" id="22_a6wm3"]
 [ext_resource type="FontFile" uid="uid://bmgx1vyg6bavd" path="res://Assets/Font/HarmonyOS_Sans_SC_Bold.woff2" id="24_365jr"]
+[ext_resource type="PackedScene" path="res://Src/UI/Window/launch_window.tscn" id="25_launch"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_p7a31"]
 content_margin_left = 10.0
@@ -352,6 +353,7 @@ _installedGamesImportScene = ExtResource("3_a5da0")
 _accountSelectItemScene = ExtResource("5_365jr")
 _confirmationWindowScene = ExtResource("6_a6wm3")
 _modpackSettingWindowScene = ExtResource("6_53u4p")
+_launchWindowScene = ExtResource("25_launch")
 _minButton = NodePath("HBoxContainer2/MinButton")
 _closeButton = NodePath("HBoxContainer2/CloseButton")
 _accountButton = NodePath("HBoxContainer/ColorRect/VBoxContainer/MarginContainer2/HBoxContainer/Button")

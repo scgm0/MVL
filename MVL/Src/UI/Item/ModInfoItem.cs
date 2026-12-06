@@ -64,14 +64,6 @@ public partial class ModInfoItem : PanelContainer {
 
 	public event Action<ModDependency>? NeedToDepend;
 
-	static private readonly HashSet<string> SystemModIds = [
-		with(StringComparer.OrdinalIgnoreCase),
-		"game",
-		"survival",
-		"essentials",
-		"creative"
-	];
-
 	public override void _Ready() {
 		_icon.NotNull();
 		_modName.NotNull();
@@ -169,7 +161,7 @@ public partial class ModInfoItem : PanelContainer {
 		foreach (var modDependency in Mod!.Dependencies) {
 			var modId = modDependency.ModId;
 
-			if (SystemModIds.Contains(modId)) {
+			if (ModInfo.IsSystemModId(modId)) {
 				continue;
 			}
 

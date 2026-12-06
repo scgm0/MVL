@@ -1,0 +1,107 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="PackedScene" path="res://Src/UI/Window/base_window.tscn" id="1_base"]
+[ext_resource type="Script" path="res://Src/UI/Window/LaunchWindow.cs" id="2_launch"]
+[ext_resource type="PackedScene" path="res://Src/UI/Item/launch_step_item.tscn" id="3_step"]
+[ext_resource type="PackedScene" uid="uid://8k1twti5t7jp" path="res://Src/UI/Window/api_mod_releases_window.tscn" id="4_api"]
+[ext_resource type="Script" uid="uid://bgqglerkcylxx" path="res://addons/SmoothScroll/smooth_scroll_container.gd" id="5_smooth"]
+[ext_resource type="Script" uid="uid://b7h0k2h2qwlqv" path="res://addons/SmoothScroll/scroll_damper/expo_scroll_damper.gd" id="6_damper"]
+
+[sub_resource type="Resource" id="Resource_wheel"]
+script = ExtResource("6_damper")
+
+[sub_resource type="Resource" id="Resource_drag"]
+script = ExtResource("6_damper")
+
+[node name="LaunchWindow" node_paths=PackedStringArray("_subtitleLabel", "_progressBar", "_stepList", "_problemPanel", "_stepScroll", "_problemMessage", "_problemButtons", "_retryButton", "_openLogButton", "_copyDetailButton") instance=ExtResource("1_base")]
+script = ExtResource("2_launch")
+_stepItemScene = ExtResource("3_step")
+_apiModReleasesWindowScene = ExtResource("4_api")
+_subtitleLabel = NodePath("PanelContainer/VBoxContainer/LaunchContent/SubtitleLabel")
+_progressBar = NodePath("PanelContainer/VBoxContainer/LaunchContent/ProgressBar")
+_stepList = NodePath("PanelContainer/VBoxContainer/LaunchContent/StepScroll/StepList")
+_problemPanel = NodePath("PanelContainer/VBoxContainer/LaunchContent/ProblemPanel")
+_stepScroll = NodePath("PanelContainer/VBoxContainer/LaunchContent/StepScroll")
+_problemMessage = NodePath("PanelContainer/VBoxContainer/LaunchContent/ProblemPanel/ProblemMessage")
+_problemButtons = NodePath("PanelContainer/VBoxContainer/LaunchContent/ProblemPanel/ProblemButtons")
+_retryButton = NodePath("PanelContainer/VBoxContainer/HBoxContainer3/RetryButton")
+_openLogButton = NodePath("PanelContainer/VBoxContainer/HBoxContainer3/OpenLogButton")
+_copyDetailButton = NodePath("PanelContainer/VBoxContainer/HBoxContainer3/CopyDetailButton")
+BackBufferCopy = false
+
+[node name="PanelContainer" parent="." index="2"]
+custom_minimum_size = Vector2(760, 560)
+offset_left = -380.0
+offset_top = -280.0
+offset_right = 380.0
+offset_bottom = 280.0
+
+[node name="LaunchContent" type="VBoxContainer" parent="PanelContainer/VBoxContainer" index="2"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 10
+
+[node name="SubtitleLabel" type="Label" parent="PanelContainer/VBoxContainer/LaunchContent"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "整合包 / 版本"
+horizontal_alignment = 1
+
+[node name="ProgressBar" type="ProgressBar" parent="PanelContainer/VBoxContainer/LaunchContent"]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+max_value = 7.0
+value = 0.0
+show_percentage = false
+
+[node name="StepScroll" type="ScrollContainer" parent="PanelContainer/VBoxContainer/LaunchContent"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+script = ExtResource("5_smooth")
+wheel_scroll_damper = SubResource("Resource_wheel")
+dragging_scroll_damper = SubResource("Resource_drag")
+allow_horizontal_scroll = false
+
+[node name="StepList" type="VBoxContainer" parent="PanelContainer/VBoxContainer/LaunchContent/StepScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="ProblemPanel" type="VBoxContainer" parent="PanelContainer/VBoxContainer/LaunchContent"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ProblemMessage" type="RichTextLabel" parent="PanelContainer/VBoxContainer/LaunchContent/ProblemPanel"]
+layout_mode = 2
+theme_override_font_sizes/normal_font_size = 14
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+autowrap_mode = 2
+
+[node name="ProblemButtons" type="HBoxContainer" parent="PanelContainer/VBoxContainer/LaunchContent/ProblemPanel"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 10
+
+[node name="HBoxContainer3" parent="PanelContainer/VBoxContainer" index="4"]
+theme_override_constants/separation = 16
+
+[node name="RetryButton" type="Button" parent="PanelContainer/VBoxContainer/HBoxContainer3" index="2"]
+layout_mode = 2
+size_flags_horizontal = 6
+theme_type_variation = &"ProminentButton"
+text = "重试"
+
+[node name="OpenLogButton" type="Button" parent="PanelContainer/VBoxContainer/HBoxContainer3" index="3"]
+layout_mode = 2
+size_flags_horizontal = 6
+text = "打开日志"
+
+[node name="CopyDetailButton" type="Button" parent="PanelContainer/VBoxContainer/HBoxContainer3" index="4"]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 6
+text = "复制详情"
