@@ -26,7 +26,6 @@ _problemMessage = NodePath("PanelContainer/VBoxContainer/LaunchContent/ProblemPa
 _retryButton = NodePath("PanelContainer/VBoxContainer/HBoxContainer3/RetryButton")
 _openLogButton = NodePath("PanelContainer/VBoxContainer/HBoxContainer3/OpenLogButton")
 _copyDetailButton = NodePath("PanelContainer/VBoxContainer/HBoxContainer3/CopyDetailButton")
-BackBufferCopy = false
 
 [node name="PanelContainer" parent="." index="2" unique_id=1939254484]
 custom_minimum_size = Vector2(760, 560)
