@@ -1,7 +1,7 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene format=3 uid="uid://2gjk32h60w8c"]
 
-[ext_resource type="PackedScene" path="res://Src/UI/Window/base_window.tscn" id="1_base"]
-[ext_resource type="Script" path="res://Src/UI/Window/LaunchWindow.cs" id="2_launch"]
+[ext_resource type="PackedScene" uid="uid://bu4hwijkbc8sm" path="res://Src/UI/Window/base_window.tscn" id="1_base"]
+[ext_resource type="Script" uid="uid://ds84keh73be02" path="res://Src/UI/Window/LaunchWindow.cs" id="2_launch"]
 [ext_resource type="PackedScene" path="res://Src/UI/Item/launch_step_item.tscn" id="3_step"]
 [ext_resource type="PackedScene" uid="uid://8k1twti5t7jp" path="res://Src/UI/Window/api_mod_releases_window.tscn" id="4_api"]
 [ext_resource type="Script" uid="uid://bgqglerkcylxx" path="res://addons/SmoothScroll/smooth_scroll_container.gd" id="5_smooth"]
@@ -13,7 +13,7 @@ script = ExtResource("6_damper")
 [sub_resource type="Resource" id="Resource_drag"]
 script = ExtResource("6_damper")
 
-[node name="LaunchWindow" node_paths=PackedStringArray("_subtitleLabel", "_progressBar", "_stepList", "_problemPanel", "_stepScroll", "_problemMessage", "_problemButtons", "_retryButton", "_openLogButton", "_copyDetailButton") instance=ExtResource("1_base")]
+[node name="LaunchWindow" unique_id=499825287 node_paths=PackedStringArray("_subtitleLabel", "_progressBar", "_stepList", "_problemPanel", "_stepScroll", "_problemMessage", "_retryButton", "_openLogButton", "_copyDetailButton") instance=ExtResource("1_base")]
 script = ExtResource("2_launch")
 _stepItemScene = ExtResource("3_step")
 _apiModReleasesWindowScene = ExtResource("4_api")
@@ -23,38 +23,36 @@ _stepList = NodePath("PanelContainer/VBoxContainer/LaunchContent/StepScroll/Step
 _problemPanel = NodePath("PanelContainer/VBoxContainer/LaunchContent/ProblemPanel")
 _stepScroll = NodePath("PanelContainer/VBoxContainer/LaunchContent/StepScroll")
 _problemMessage = NodePath("PanelContainer/VBoxContainer/LaunchContent/ProblemPanel/ProblemMessage")
-_problemButtons = NodePath("PanelContainer/VBoxContainer/LaunchContent/ProblemPanel/ProblemButtons")
 _retryButton = NodePath("PanelContainer/VBoxContainer/HBoxContainer3/RetryButton")
 _openLogButton = NodePath("PanelContainer/VBoxContainer/HBoxContainer3/OpenLogButton")
 _copyDetailButton = NodePath("PanelContainer/VBoxContainer/HBoxContainer3/CopyDetailButton")
 BackBufferCopy = false
 
-[node name="PanelContainer" parent="." index="2"]
+[node name="PanelContainer" parent="." index="2" unique_id=1939254484]
 custom_minimum_size = Vector2(760, 560)
 offset_left = -380.0
 offset_top = -280.0
 offset_right = 380.0
 offset_bottom = 280.0
 
-[node name="LaunchContent" type="VBoxContainer" parent="PanelContainer/VBoxContainer" index="2"]
+[node name="LaunchContent" type="VBoxContainer" parent="PanelContainer/VBoxContainer" parent_id_path=PackedInt32Array(1085092068) index="2" unique_id=1620812136]
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/separation = 10
 
-[node name="SubtitleLabel" type="Label" parent="PanelContainer/VBoxContainer/LaunchContent"]
+[node name="SubtitleLabel" type="Label" parent="PanelContainer/VBoxContainer/LaunchContent" index="0" unique_id=942952517]
 layout_mode = 2
 theme_override_font_sizes/font_size = 14
 text = "整合包 / 版本"
 horizontal_alignment = 1
 
-[node name="ProgressBar" type="ProgressBar" parent="PanelContainer/VBoxContainer/LaunchContent"]
+[node name="ProgressBar" type="ProgressBar" parent="PanelContainer/VBoxContainer/LaunchContent" index="1" unique_id=1714845531]
 custom_minimum_size = Vector2(0, 8)
 layout_mode = 2
 max_value = 7.0
-value = 0.0
 show_percentage = false
 
-[node name="StepScroll" type="ScrollContainer" parent="PanelContainer/VBoxContainer/LaunchContent"]
+[node name="StepScroll" type="ScrollContainer" parent="PanelContainer/VBoxContainer/LaunchContent" index="2" unique_id=1578024399]
 layout_mode = 2
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
@@ -63,17 +61,17 @@ wheel_scroll_damper = SubResource("Resource_wheel")
 dragging_scroll_damper = SubResource("Resource_drag")
 allow_horizontal_scroll = false
 
-[node name="StepList" type="VBoxContainer" parent="PanelContainer/VBoxContainer/LaunchContent/StepScroll"]
+[node name="StepList" type="VBoxContainer" parent="PanelContainer/VBoxContainer/LaunchContent/StepScroll" index="0" unique_id=410962415]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 8
 
-[node name="ProblemPanel" type="VBoxContainer" parent="PanelContainer/VBoxContainer/LaunchContent"]
+[node name="ProblemPanel" type="VBoxContainer" parent="PanelContainer/VBoxContainer/LaunchContent" index="3" unique_id=2084351520]
 visible = false
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="ProblemMessage" type="RichTextLabel" parent="PanelContainer/VBoxContainer/LaunchContent/ProblemPanel"]
+[node name="ProblemMessage" type="RichTextLabel" parent="PanelContainer/VBoxContainer/LaunchContent/ProblemPanel" index="0" unique_id=745098348]
 layout_mode = 2
 theme_override_font_sizes/normal_font_size = 14
 bbcode_enabled = true
@@ -81,26 +79,21 @@ fit_content = true
 scroll_active = false
 autowrap_mode = 2
 
-[node name="ProblemButtons" type="HBoxContainer" parent="PanelContainer/VBoxContainer/LaunchContent/ProblemPanel"]
-layout_mode = 2
-alignment = 1
-theme_override_constants/separation = 10
-
-[node name="HBoxContainer3" parent="PanelContainer/VBoxContainer" index="4"]
+[node name="HBoxContainer3" parent="PanelContainer/VBoxContainer" parent_id_path=PackedInt32Array(1085092068) index="4" unique_id=522919472]
 theme_override_constants/separation = 16
 
-[node name="RetryButton" type="Button" parent="PanelContainer/VBoxContainer/HBoxContainer3" index="2"]
+[node name="RetryButton" type="Button" parent="PanelContainer/VBoxContainer/HBoxContainer3" index="2" unique_id=1125784551]
 layout_mode = 2
 size_flags_horizontal = 6
 theme_type_variation = &"ProminentButton"
 text = "重试"
 
-[node name="OpenLogButton" type="Button" parent="PanelContainer/VBoxContainer/HBoxContainer3" index="3"]
+[node name="OpenLogButton" type="Button" parent="PanelContainer/VBoxContainer/HBoxContainer3" index="3" unique_id=1411635397]
 layout_mode = 2
 size_flags_horizontal = 6
 text = "打开日志"
 
-[node name="CopyDetailButton" type="Button" parent="PanelContainer/VBoxContainer/HBoxContainer3" index="4"]
+[node name="CopyDetailButton" type="Button" parent="PanelContainer/VBoxContainer/HBoxContainer3" index="4" unique_id=261894765]
 visible = false
 layout_mode = 2
 size_flags_horizontal = 6

@@ -21,6 +21,9 @@ public sealed record LaunchStepResult {
 	public static LaunchStepResult Skipped(string message, string detail = "") =>
 		new() { Stage = LaunchStage.Skipped, Message = message, Detail = detail };
 
-	public static LaunchStepResult Cancelled(string message = "已取消", string detail = "") =>
-		new() { Stage = LaunchStage.Cancelled, Message = message, Detail = detail, CanContinue = false };
+	public static LaunchStepResult Cancelled(string? message = null, string detail = "") =>
+		new() {
+			Stage = LaunchStage.Cancelled, Message = message ?? "已取消".ToString(),
+			Detail = detail, CanContinue = false
+		};
 }

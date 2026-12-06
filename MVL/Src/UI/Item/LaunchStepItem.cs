@@ -47,7 +47,6 @@ public partial class LaunchStepItem : PanelContainer {
 		}
 
 		_title!.Text = step.Title;
-		_status!.Text = "等待中";
 		_detail!.Text = string.Empty;
 		_detail.Hide();
 		HidePrompt();

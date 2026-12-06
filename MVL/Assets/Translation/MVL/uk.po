@@ -236,14 +236,19 @@ msgstr "Помилка Коду Доступу"
 msgid "登录失败: {0}"
 msgstr "Помилка Входу: {0}"
 
-msgid "如果启动器对您有所帮助且您财力有余，可以赞助一下开发者，您的支持将促进启动器的开发与完善: [color=#3c7fe1][url]https://afdian.com/a/MystiVaid[/url][/color]"
+msgid ""
+"如果启动器对您有所帮助且您财力有余，可以赞助一下开发者，您的支持将促进启动器"
+"的开发与完善: [color=#3c7fe1][url]https://afdian.com/a/MystiVaid[/url][/"
+"color]"
 msgstr ""
 "Якщо лаунчер видався вам корисним і у вас є змога, розгляньте можливість "
 "спонсорування розробника: Ваша підтримка допоможе надалі просунути та "
 "вдосконалити розробку лаунчера: [color=#3c7fe1][url]https://afdian.com/a/"
 "MystiVaid[/url][/color]"
 
-msgid "不喜欢MVL？那么您还可以试试另一款复古物语启动器: [wave][pulse][rainbow][url=https://vsldocs.xurxomf.xyz]VS Launcher[/url][/rainbow][/pulse][/wave]"
+msgid ""
+"不喜欢MVL？那么您还可以试试另一款复古物语启动器: [wave][pulse][rainbow]"
+"[url=https://vsldocs.xurxomf.xyz]VS Launcher[/url][/rainbow][/pulse][/wave]"
 msgstr ""
 "Не подобається MVL? Ви можете спробувати інший лаунчер для Vintage Story: "
 "[wave][pulse][rainbow][url=https://vsldocs.xurxomf.xyz]VS Launcher[/url][/"
@@ -316,14 +321,6 @@ msgid "一个免费、开源且由社区驱动的复古物语启动器"
 msgstr ""
 "Безкоштовний лаунчер Vintage Story з відкритим кодом, керований спільнотою"
 
-msgid "需要安装 [b].NET {1} (x64)[/b] 运行时\n请点击链接下载并安装：\n[color=#3c7fe1][url]https://dotnet.microsoft.com/download/dotnet/{1}[/url][/color]\n是否尝试强制启动游戏？"
-msgstr ""
-"Необхідне встановлення середовища виконання [b].NET {1} (x64)[/b]\n"
-"Перейдіть по посиланню для завантаження:\n"
-"[color=#3c7fe1][url]https://dotnet.microsoft.com/download/dotnet/{1}[/url][/"
-"color]\n"
-"Спробувати запустити гру примусово?"
-
 msgid "无法登录？检查您的游戏账号"
 msgstr "Не вдається увійти? Перевірте свій ігровий профіль"
 
@@ -381,7 +378,9 @@ msgstr ""
 "Сумісна версія гри старіша за версію гри, яка зазначена в модпаці, тож він "
 "може бути застарілим"
 
-msgid "缺少以下依赖模组，是否尝试从ModDB获取？\n{0}"
+msgid ""
+"缺少以下依赖模组，是否尝试从ModDB获取？\n"
+"{0}"
 msgstr ""
 "Наступні залежні моди відсутні, спробувати отримати їх з ModDB?\n"
 "{0}"
@@ -475,7 +474,9 @@ msgstr "Шукати Модифікації Онлайн"
 msgid "菜单展开"
 msgstr "Розгортання Вікна"
 
-msgid "已将渲染驱动更改为 [color=#3c7fe1]{0}[/color]\n需要重启才能生效，是否立即重启？"
+msgid ""
+"已将渲染驱动更改为 [color=#3c7fe1]{0}[/color]\n"
+"需要重启才能生效，是否立即重启？"
 msgstr ""
 "Драйвер рендерингу змінено на [color=#3c7fe1]{0}[/color]\n"
 "Щоб зміни набули чинності, необхідне перезавантаження програми. Бажаєте "
@@ -644,9 +645,6 @@ msgstr "Не вдалось видобути гру: {0}"
 msgid "压缩包中的文件路径超出解压目录"
 msgstr ""
 
-msgid "[b]{0}[/b] 的账号信息已失效，需要重新登录\n是否尝试强制启动游戏？"
-msgstr ""
-
 msgid "无可下载文件"
 msgstr ""
 
@@ -803,7 +801,9 @@ msgstr ""
 msgid "下载失败，请检查网络连接"
 msgstr ""
 
-msgid "节点数量: {0}\n自定义节点: {1}, 自定义订阅: {2}, 基础订阅: {3}"
+msgid ""
+"节点数量: {0}\n"
+"自定义节点: {1}, 自定义订阅: {2}, 基础订阅: {3}"
 msgstr ""
 
 msgid "EasyTier 启动异常"
@@ -884,7 +884,10 @@ msgstr ""
 msgid "联机"
 msgstr ""
 
-msgid "测\n试\n版"
+msgid ""
+"测\n"
+"试\n"
+"版"
 msgstr ""
 
 msgid "房主"
@@ -951,4 +954,323 @@ msgid "编解码器"
 msgstr ""
 
 msgid "已识别为 {0} 编码"
+msgstr ""
+
+msgid "重试"
+msgstr ""
+
+msgid "打开日志"
+msgstr ""
+
+msgid "复制详情"
+msgstr ""
+
+msgid "正在启动游戏"
+msgstr ""
+
+msgid "未知版本"
+msgstr ""
+
+msgid "启动流程异常"
+msgstr ""
+
+msgid "启动成功"
+msgstr ""
+
+msgid "未获取到游戏进程"
+msgstr ""
+
+msgid "启动失败"
+msgstr ""
+
+msgid "步骤"
+msgstr ""
+
+msgid "等待中"
+msgstr ""
+
+msgid "启动步骤执行失败"
+msgstr ""
+
+msgid "校验整合包与游戏版本"
+msgstr ""
+
+msgid "正在检查整合包和游戏版本..."
+msgstr ""
+
+msgid "校验游戏目录"
+msgstr ""
+
+msgid "正在检查游戏程序集..."
+msgstr ""
+
+msgid "检查模组依赖"
+msgstr ""
+
+msgid "正在检查模组依赖..."
+msgstr ""
+
+msgid "检测 .NET 运行时"
+msgstr ""
+
+msgid "正在检测 .NET 运行时..."
+msgstr ""
+
+msgid "验证账号会话"
+msgstr ""
+
+msgid "正在验证账号登录状态..."
+msgstr ""
+
+msgid "准备启动环境"
+msgstr ""
+
+msgid "正在准备 VSRun 与启动参数..."
+msgstr ""
+
+msgid "启动游戏进程"
+msgstr ""
+
+msgid "正在启动游戏进程..."
+msgstr ""
+
+msgid "启动完成"
+msgstr ""
+
+msgid "游戏已启动。"
+msgstr ""
+
+msgid "整合包路径无效"
+msgstr ""
+
+msgid "路径不存在或不可访问：{0}"
+msgstr ""
+
+msgid "未找到游戏版本"
+msgstr ""
+
+msgid "整合包没有绑定可用的游戏版本，请先在整合界面选择版本。"
+msgstr ""
+
+msgid "游戏目录无效"
+msgstr ""
+
+msgid "游戏目录不存在：{0}"
+msgstr ""
+
+msgid "游戏目录：{0}"
+msgstr ""
+
+msgid "游戏文件不完整"
+msgstr ""
+
+msgid "缺少文件：{0}"
+msgstr ""
+
+msgid "游戏程序集完整"
+msgstr ""
+
+msgid "无法读取模组信息"
+msgstr ""
+
+msgid "下载依赖后已重新检查模组依赖。"
+msgstr ""
+
+msgid "已检查 {0} 个模组。"
+msgstr ""
+
+msgid "模组依赖完整"
+msgstr ""
+
+msgid "下载依赖后仍缺少依赖，请确认下载已完成并重新检测。"
+msgstr ""
+
+msgid "缺少 {0} 个依赖模组"
+msgstr ""
+
+msgid "检测到 {0} 个缺失的依赖模组。"
+msgstr ""
+
+msgid "下载依赖"
+msgstr ""
+
+msgid "忽略"
+msgstr ""
+
+msgid "正在获取依赖模组信息..."
+msgstr ""
+
+msgid "未找到可下载的依赖版本"
+msgstr ""
+
+msgid "ModDB 中没有找到以下依赖与当前游戏版本兼容的版本：{0}"
+msgstr ""
+
+msgid "请检查网络连接，或手动下载后重试。"
+msgstr ""
+
+msgid "已忽略缺失依赖"
+msgstr ""
+
+msgid "以下依赖在当前整合包中缺失或版本不足："
+msgstr ""
+
+msgid "• [b]{0}[/b] {1}"
+msgstr ""
+
+msgid "  需要者：{0}"
+msgstr ""
+
+msgid "已检测到 .NET {0} (x64)"
+msgstr ""
+
+msgid "安装完成后如仍未检测到，请重启启动器。"
+msgstr ""
+
+msgid "缺少可用的 .NET 运行时"
+msgstr ""
+
+msgid "下载 .NET {0} (x64)"
+msgstr ""
+
+msgid "重新检测"
+msgstr ""
+
+msgid "未登录账号，跳过验证"
+msgstr ""
+
+msgid "离线账号，跳过验证"
+msgstr ""
+
+msgid "账号：{0}"
+msgstr ""
+
+msgid "账号验证成功"
+msgstr ""
+
+msgid "账号 [b]{0}[/b] 的登录状态已失效。"
+msgstr ""
+
+msgid ""
+"账号：{0}\n"
+"登录状态无效。"
+msgstr ""
+
+msgid "账号验证超时。"
+msgstr ""
+
+msgid "无法在限定时间内连接验证服务器，请检查网络后重试。"
+msgstr ""
+
+msgid "无法验证账号登录状态。"
+msgstr ""
+
+msgid "网络请求失败：{0}"
+msgstr ""
+
+msgid ""
+"账号：{0}\n"
+"{1}"
+msgstr ""
+
+msgid "启动环境已准备"
+msgstr ""
+
+msgid ""
+"临时目录：{0}\n"
+"主程序集：{1}\n"
+"启动命令：{2}"
+msgstr ""
+
+msgid "准备启动环境失败"
+msgstr ""
+
+msgid "启动游戏进程失败"
+msgstr ""
+
+msgid "游戏进程已启动"
+msgstr ""
+
+msgid "等待游戏初始化超时"
+msgstr ""
+
+msgid "超过 {0} 秒仍未收到 VSRun 初始化完成信号。"
+msgstr ""
+
+msgid "游戏进程启动失败"
+msgstr ""
+
+msgid "检测到 dotnet，但不是 x64 架构。游戏需要 .NET {0} (x64)。"
+msgstr ""
+
+msgid "未找到可用的 dotnet 命令。游戏需要 .NET {0} (x64)。"
+msgstr ""
+
+msgid "已安装 .NET 运行时，但缺少 {0}.x (x64)。"
+msgstr ""
+
+msgid "未检测到 .NET {0} (x64) 运行时。"
+msgstr ""
+
+msgid "[b]游戏目标框架:[/b] .NET {0}"
+msgstr ""
+
+msgid "[b]VSRun 目标框架:[/b] .NET {0}"
+msgstr ""
+
+msgid "[b]最终需要:[/b] .NET {0} (x64)"
+msgstr ""
+
+msgid "[b]dotnet 路径:[/b] {0}"
+msgstr ""
+
+msgid "未找到"
+msgstr ""
+
+msgid "[b]架构检测:[/b] {0}"
+msgstr ""
+
+msgid "非 x64"
+msgstr ""
+
+msgid "无法检测"
+msgstr ""
+
+msgid "[b]已安装 Microsoft.NETCore.App:[/b] 未检测到"
+msgstr ""
+
+msgid "[b]已安装 Microsoft.NETCore.App:[/b]"
+msgstr ""
+
+msgid "[b]匹配的运行时:[/b] {0}"
+msgstr ""
+
+msgid "[b]检测结果:[/b] {0}"
+msgstr ""
+
+msgid "整合包 / 版本"
+msgstr ""
+
+msgid "已取消"
+msgstr ""
+
+msgid "进程 ID：{0}"
+msgstr ""
+
+msgid "强制启动"
+msgstr ""
+
+msgid "缺少 .NET 运行时，强制启动中"
+msgstr ""
+
+msgid "请重新登录账号，或选择强制启动。"
+msgstr ""
+
+msgid "账号验证失败，强制启动中"
+msgstr ""
+
+msgid "账号验证超时，强制启动中"
+msgstr ""
+
+msgid "无法验证账号，强制启动中"
 msgstr ""

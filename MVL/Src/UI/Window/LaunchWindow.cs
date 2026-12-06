@@ -39,9 +39,6 @@ public partial class LaunchWindow : BaseWindow, ILaunchPrompt {
 	private RichTextLabel? _problemMessage;
 
 	[Export]
-	private HBoxContainer? _problemButtons;
-
-	[Export]
 	private Button? _retryButton;
 
 	[Export]
@@ -79,24 +76,21 @@ public partial class LaunchWindow : BaseWindow, ILaunchPrompt {
 		_problemPanel.NotNull();
 		_stepScroll.NotNull();
 		_problemMessage.NotNull();
-		_problemButtons.NotNull();
 		_retryButton.NotNull();
 		_openLogButton.NotNull();
 		_copyDetailButton.NotNull();
 		ModpackConfig.NotNull();
 
 		TitleLabel!.Text = "正在启动游戏";
-		_subtitleLabel!.Text = $"{ModpackConfig.ModpackName.GetText()} / {ModpackConfig.GameVersion?.ShortGameVersion ?? "未知版本"}";
+		_subtitleLabel!.Text = $"{ModpackConfig.ModpackName.GetText()} / {ModpackConfig.GameVersion?.ShortGameVersion ?? Tr("未知版本")}";
 		_progressBar!.Value = 0;
 		_problemPanel!.Hide();
 		_retryButton!.Hide();
 		_copyDetailButton!.Hide();
-		CancelButton!.Text = "取消";
-		OkButton!.Text = "关闭";
-		OkButton.Hide();
+		OkButton!.Hide();
 
-		CancelButton.Pressed += CancelButtonOnPressed;
-		OkButton.Pressed += OkButtonOnPressed;
+		CancelButton!.Pressed += CancelButtonOnPressed;
+		OkButton!.Pressed += OkButtonOnPressed;
 		_retryButton.Pressed += RetryButtonOnPressed;
 		_openLogButton.Pressed += OpenLogButtonOnPressed;
 		_copyDetailButton.Pressed += CopyDetailButtonOnPressed;
@@ -274,45 +268,22 @@ public partial class LaunchWindow : BaseWindow, ILaunchPrompt {
 		}
 
 		_prompt = new(TaskCreationOptions.RunContinuationsAsynchronously);
-		var inline = request.Inline && _currentStepItem is not null && IsInstanceValid(_currentStepItem);
-		if (inline) {
-			_currentStepItem!.ShowPrompt(request, choice => _prompt?.TrySetResult(choice));
-			ScrollToCurrentStep();
-		} else {
-			ShowProblem(request);
+		var item = _currentStepItem;
+		if (item is null || !IsInstanceValid(item)) {
+			throw new InvalidOperationException("当前步骤不可用，无法显示启动提示");
 		}
+
+		item.ShowPrompt(request, choice => _prompt?.TrySetResult(choice));
+		ScrollToCurrentStep();
 
 		using var registration = cancellationToken.Register(() => _prompt?.TrySetCanceled(cancellationToken));
 		try {
 			return await _prompt.Task;
 		} finally {
 			_prompt = null;
-			if (inline && IsInstanceValid(_currentStepItem)) {
-				_currentStepItem!.HidePrompt();
-			} else {
-				HideProblem();
+			if (IsInstanceValid(item)) {
+				item.HidePrompt();
 			}
-		}
-	}
-
-	private void ShowProblem(LaunchChoiceRequest request) {
-		ShowProblemMessage(request.Message, request.Detail);
-
-		foreach (var child in _problemButtons!.GetChildren()) {
-			child.Free();
-		}
-
-		foreach (var option in request.Options) {
-			var button = new Button {
-				Text = option.Text
-			};
-			if (option.Prominent) {
-				button.ThemeTypeVariation = "ProminentButton";
-			}
-
-			var choice = option.Choice;
-			button.Pressed += () => _prompt?.TrySetResult(choice);
-			_problemButtons.AddChild(button);
 		}
 	}
 
@@ -323,37 +294,16 @@ public partial class LaunchWindow : BaseWindow, ILaunchPrompt {
 		_lastProblemMessage = message;
 		_lastProblemDetail = detail;
 		var hasDetail = !string.IsNullOrWhiteSpace(detail);
-		_problemMessage!.FitContent = !hasDetail;
-		_problemMessage.ScrollActive = hasDetail;
-		var detailHeight = Math.Clamp((detail.Count(c => c == '\n') + 1) * 18, 64, 140);
-		_problemMessage.CustomMinimumSize = hasDetail ? new Vector2(0, detailHeight) : Vector2.Zero;
+		var estimatedHeight = hasDetail
+			? (message.Count(c => c == '\n') + detail.Count(c => c == '\n') + 2) * 18
+			: 0;
+		var scrollDetail = estimatedHeight > 140;
+		_problemMessage!.FitContent = !scrollDetail;
+		_problemMessage.ScrollActive = scrollDetail;
+		_problemMessage.CustomMinimumSize = scrollDetail ? new Vector2(0, 140) : Vector2.Zero;
 		_problemMessage.Text = hasDetail ? $"{message}\n[font_size=12]{detail}[/font_size]" : message;
 		_copyDetailButton!.Visible = hasDetail;
 		ScrollToCurrentStep();
-	}
-
-	private void HideProblem() {
-		if (IsInstanceValid(_problemPanel)) {
-			_problemPanel!.Hide();
-		}
-
-		if (IsInstanceValid(_problemMessage)) {
-			_problemMessage!.FitContent = true;
-			_problemMessage.ScrollActive = false;
-			_problemMessage.CustomMinimumSize = Vector2.Zero;
-		}
-
-		if (IsInstanceValid(_copyDetailButton)) {
-			_copyDetailButton!.Hide();
-		}
-
-		if (!IsInstanceValid(_problemButtons)) {
-			return;
-		}
-
-		foreach (var child in _problemButtons!.GetChildren()) {
-			child.Free();
-		}
 	}
 
 	protected override void CancelButtonOnPressed() {

@@ -15,6 +15,319 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 "X-Generator: Weblate 5.15-dev\n"
 
+msgid "重试"
+msgstr "Retry"
+
+msgid "打开日志"
+msgstr "Open Log"
+
+msgid "复制详情"
+msgstr "Copy Details"
+
+msgid "正在启动游戏"
+msgstr "Starting Game"
+
+msgid "未知版本"
+msgstr "Unknown version"
+
+msgid "启动流程异常"
+msgstr "Launch process error"
+
+msgid "启动成功"
+msgstr "Launch Successful"
+
+msgid "未获取到游戏进程"
+msgstr "Game process not found"
+
+msgid "启动失败"
+msgstr "Launch Failed"
+
+msgid "步骤"
+msgstr "Step"
+
+msgid "等待中"
+msgstr "Waiting"
+
+msgid "启动步骤执行失败"
+msgstr "Launch step failed"
+
+msgid "校验整合包与游戏版本"
+msgstr "Validate Modpack and Game Version"
+
+msgid "正在检查整合包和游戏版本..."
+msgstr "Checking modpack and game version..."
+
+msgid "校验游戏目录"
+msgstr "Validate Game Directory"
+
+msgid "正在检查游戏程序集..."
+msgstr "Checking game assemblies..."
+
+msgid "检查模组依赖"
+msgstr "Check Mod Dependencies"
+
+msgid "正在检查模组依赖..."
+msgstr "Checking mod dependencies..."
+
+msgid "检测 .NET 运行时"
+msgstr "Detect .NET Runtime"
+
+msgid "正在检测 .NET 运行时..."
+msgstr "Detecting .NET runtime..."
+
+msgid "验证账号会话"
+msgstr "Validate Account Session"
+
+msgid "正在验证账号登录状态..."
+msgstr "Validating account login status..."
+
+msgid "准备启动环境"
+msgstr "Prepare Launch Environment"
+
+msgid "正在准备 VSRun 与启动参数..."
+msgstr "Preparing VSRun and launch arguments..."
+
+msgid "启动游戏进程"
+msgstr "Start Game Process"
+
+msgid "正在启动游戏进程..."
+msgstr "Starting game process..."
+
+msgid "启动完成"
+msgstr "Launch Complete"
+
+msgid "游戏已启动。"
+msgstr "The game has started."
+
+msgid "整合包路径无效"
+msgstr "Invalid modpack path"
+
+msgid "路径不存在或不可访问：{0}"
+msgstr "Path does not exist or is inaccessible: {0}"
+
+msgid "未找到游戏版本"
+msgstr "Game version not found"
+
+msgid "整合包没有绑定可用的游戏版本，请先在整合界面选择版本。"
+msgstr ""
+"The modpack has no usable game version bound. Please select a version in the "
+"modpack interface first."
+
+msgid "游戏目录无效"
+msgstr "Invalid game directory"
+
+msgid "游戏目录不存在：{0}"
+msgstr "Game directory does not exist: {0}"
+
+msgid "游戏目录：{0}"
+msgstr "Game directory: {0}"
+
+msgid "游戏文件不完整"
+msgstr "Incomplete game files"
+
+msgid "缺少文件：{0}"
+msgstr "Missing files: {0}"
+
+msgid "游戏程序集完整"
+msgstr "Game assemblies are complete"
+
+msgid "无法读取模组信息"
+msgstr "Unable to read mod information"
+
+msgid "下载依赖后已重新检查模组依赖。"
+msgstr "Mod dependencies were rechecked after downloading."
+
+msgid "已检查 {0} 个模组。"
+msgstr "Checked {0} mods."
+
+msgid "模组依赖完整"
+msgstr "Mod dependencies are complete"
+
+msgid "下载依赖后仍缺少依赖，请确认下载已完成并重新检测。"
+msgstr ""
+"Some dependencies are still missing after downloading. Please make sure the "
+"download finished and check again."
+
+msgid "缺少 {0} 个依赖模组"
+msgstr "Missing {0} dependency mods"
+
+msgid "检测到 {0} 个缺失的依赖模组。"
+msgstr "Detected {0} missing dependency mods."
+
+msgid "下载依赖"
+msgstr "Download Dependencies"
+
+msgid "忽略"
+msgstr "Ignore"
+
+msgid "正在获取依赖模组信息..."
+msgstr "Fetching dependency mod information..."
+
+msgid "未找到可下载的依赖版本"
+msgstr "No downloadable dependency versions found"
+
+msgid "ModDB 中没有找到以下依赖与当前游戏版本兼容的版本：{0}"
+msgstr ""
+"ModDB has no versions compatible with the current game version for the "
+"following dependencies: {0}"
+
+msgid "请检查网络连接，或手动下载后重试。"
+msgstr ""
+"Please check your network connection, or download manually and try again."
+
+msgid "已忽略缺失依赖"
+msgstr "Missing dependencies ignored"
+
+msgid "以下依赖在当前整合包中缺失或版本不足："
+msgstr ""
+"The following dependencies are missing or have insufficient versions in this "
+"modpack:"
+
+msgid "• [b]{0}[/b] {1}"
+msgstr "• [b]{0}[/b] {1}"
+
+msgid "  需要者：{0}"
+msgstr "  Required by: {0}"
+
+msgid "已检测到 .NET {0} (x64)"
+msgstr "Detected .NET {0} (x64)"
+
+msgid "安装完成后如仍未检测到，请重启启动器。"
+msgstr "If it is still not detected after installation, restart the launcher."
+
+msgid "缺少可用的 .NET 运行时"
+msgstr "No usable .NET runtime found"
+
+msgid "下载 .NET {0} (x64)"
+msgstr "Download .NET {0} (x64)"
+
+msgid "重新检测"
+msgstr "Check Again"
+
+msgid "未登录账号，跳过验证"
+msgstr "Not logged in; skipping validation"
+
+msgid "离线账号，跳过验证"
+msgstr "Offline account; skipping validation"
+
+msgid "账号：{0}"
+msgstr "Account: {0}"
+
+msgid "账号验证成功"
+msgstr "Account validated"
+
+msgid "账号 [b]{0}[/b] 的登录状态已失效。"
+msgstr "The login session for account [b]{0}[/b] has expired."
+
+msgid ""
+"账号：{0}\n"
+"登录状态无效。"
+msgstr ""
+"Account: {0}\n"
+"Login status is invalid."
+
+msgid "账号验证超时。"
+msgstr "Account validation timed out."
+
+msgid "无法在限定时间内连接验证服务器，请检查网络后重试。"
+msgstr ""
+"Unable to connect to the validation server within the time limit. Please "
+"check your network and try again."
+
+msgid "无法验证账号登录状态。"
+msgstr "Unable to validate account login status."
+
+msgid "网络请求失败：{0}"
+msgstr "Network request failed: {0}"
+
+msgid ""
+"账号：{0}\n"
+"{1}"
+msgstr ""
+"Account: {0}\n"
+"{1}"
+
+msgid "启动环境已准备"
+msgstr "Launch environment ready"
+
+msgid ""
+"临时目录：{0}\n"
+"主程序集：{1}\n"
+"启动命令：{2}"
+msgstr ""
+"Temporary directory: {0}\n"
+"Main assembly: {1}\n"
+"Launch command: {2}"
+
+msgid "准备启动环境失败"
+msgstr "Failed to prepare launch environment"
+
+msgid "启动游戏进程失败"
+msgstr "Failed to start game process"
+
+msgid "游戏进程已启动"
+msgstr "Game process started"
+
+msgid "等待游戏初始化超时"
+msgstr "Timed out waiting for game initialization"
+
+msgid "超过 {0} 秒仍未收到 VSRun 初始化完成信号。"
+msgstr "No VSRun initialization signal received after {0} seconds."
+
+msgid "游戏进程启动失败"
+msgstr "Game process failed to start"
+
+msgid "检测到 dotnet，但不是 x64 架构。游戏需要 .NET {0} (x64)。"
+msgstr "dotnet was found, but it is not x64. The game requires .NET {0} (x64)."
+
+msgid "未找到可用的 dotnet 命令。游戏需要 .NET {0} (x64)。"
+msgstr "No usable dotnet command was found. The game requires .NET {0} (x64)."
+
+msgid "已安装 .NET 运行时，但缺少 {0}.x (x64)。"
+msgstr "A .NET runtime is installed, but {0}.x (x64) is missing."
+
+msgid "未检测到 .NET {0} (x64) 运行时。"
+msgstr ".NET {0} (x64) runtime was not detected."
+
+msgid "[b]游戏目标框架:[/b] .NET {0}"
+msgstr "[b]Game target framework:[/b] .NET {0}"
+
+msgid "[b]VSRun 目标框架:[/b] .NET {0}"
+msgstr "[b]VSRun target framework:[/b] .NET {0}"
+
+msgid "[b]最终需要:[/b] .NET {0} (x64)"
+msgstr "[b]Required:[/b] .NET {0} (x64)"
+
+msgid "[b]dotnet 路径:[/b] {0}"
+msgstr "[b]dotnet path:[/b] {0}"
+
+msgid "未找到"
+msgstr "Not found"
+
+msgid "[b]架构检测:[/b] {0}"
+msgstr "[b]Architecture check:[/b] {0}"
+
+msgid "非 x64"
+msgstr "Not x64"
+
+msgid "无法检测"
+msgstr "Unable to detect"
+
+msgid "[b]已安装 Microsoft.NETCore.App:[/b] 未检测到"
+msgstr "[b]Installed Microsoft.NETCore.App:[/b] Not detected"
+
+msgid "[b]已安装 Microsoft.NETCore.App:[/b]"
+msgstr "[b]Installed Microsoft.NETCore.App:[/b]"
+
+msgid "[b]匹配的运行时:[/b] {0}"
+msgstr "[b]Matching runtimes:[/b] {0}"
+
+msgid "[b]检测结果:[/b] {0}"
+msgstr "[b]Detection result:[/b] {0}"
+
+msgid "整合包 / 版本"
+msgstr "Modpack / Version"
+
 msgid "神麤詭末的复古物语启动器"
 msgstr "MystiVaid's VintageStory Launcher"
 
@@ -236,19 +549,23 @@ msgstr "Access Code Error"
 msgid "登录失败: {0}"
 msgstr "Login Failed: {0}"
 
-msgid "如果启动器对您有所帮助且您财力有余，可以赞助一下开发者，您的支持将促进启动器"
-"的开发与完善: [color=#3c7fe1][url]https://afdian.com/a/MystiVaid[/url][/color]"
+msgid ""
+"如果启动器对您有所帮助且您财力有余，可以赞助一下开发者，您的支持将促进启动器"
+"的开发与完善: [color=#3c7fe1][url]https://afdian.com/a/MystiVaid[/url][/"
+"color]"
 msgstr ""
 "If the launcher has been helpful to you and you have the means, consider "
 "sponsoring the developer. Your support will help advance and refine the "
 "launcher's development: [color=#3c7fe1][url]https://afdian.com/a/MystiVaid[/"
 "url][/color]"
 
-msgid "不喜欢MVL？那么您还可以试试另一款复古物语启动器: [wave][pulse][rainbow][url=https://vsldocs.xurxomf.xyz]VS Launcher[/url][/rainbow][/pulse][/wave]"
+msgid ""
+"不喜欢MVL？那么您还可以试试另一款复古物语启动器: [wave][pulse][rainbow]"
+"[url=https://vsldocs.xurxomf.xyz]VS Launcher[/url][/rainbow][/pulse][/wave]"
 msgstr ""
-"Don't like MVL? Then you can also try another Vintage Story launcher: "
-"[wave][pulse][rainbow][url=https://vsldocs.xurxomf.xyz]VS Launcher[/url][/"
-"rainbow][/pulse][/wave]"
+"Don't like MVL? Then you can also try another Vintage Story launcher: [wave]"
+"[pulse][rainbow][url=https://vsldocs.xurxomf.xyz]VS Launcher[/url][/rainbow]"
+"[/pulse][/wave]"
 
 msgid "英语翻译"
 msgstr "English Translation"
@@ -316,13 +633,6 @@ msgstr "Vintage Story"
 msgid "一个免费、开源且由社区驱动的复古物语启动器"
 msgstr "A free, open source, and community-driven Vintage Story Launcher"
 
-msgid "需要安装 [b].NET {1} (x64)[/b] 运行时\n请点击链接下载并安装：\n[color=#3c7fe1][url]https://dotnet.microsoft.com/download/dotnet/{1}[/url][/color]\n是否尝试强制启动游戏？"
-msgstr ""
-"Requires installation of [b].NET {1} (x64)[/b] runtime"
-"Please click the link to download and install:"
-"[color=#3c7fe1][url]https://dotnet.microsoft.com/download/dotnet/{1}[/url][/color]"
-"Would you like to attempt to force start the game?"
-
 msgid "无法登录？检查您的游戏账号"
 msgstr "Can't log in? Check your game account"
 
@@ -380,7 +690,9 @@ msgstr ""
 "The compatible game version is lower than the modpack's game version and may "
 "be outdated"
 
-msgid "缺少以下依赖模组，是否尝试从ModDB获取？\n{0}"
+msgid ""
+"缺少以下依赖模组，是否尝试从ModDB获取？\n"
+"{0}"
 msgstr ""
 "The following dependency mods are missing, would you like to attempt to "
 "retrieve them from ModDB?\n"
@@ -475,8 +787,13 @@ msgstr "Browse Online Mods"
 msgid "菜单展开"
 msgstr "Menu Expand"
 
-msgid "已将渲染驱动更改为 [color=#3c7fe1]{0}[/color]\n需要重启才能生效，是否立即重启？"
-msgstr "The rendering driver has been changed to [color=#3c7fe1]{0}[/color]\nA restart is required for the changes to take effect. Would you like to restart now?"
+msgid ""
+"已将渲染驱动更改为 [color=#3c7fe1]{0}[/color]\n"
+"需要重启才能生效，是否立即重启？"
+msgstr ""
+"The rendering driver has been changed to [color=#3c7fe1]{0}[/color]\n"
+"A restart is required for the changes to take effect. Would you like to "
+"restart now?"
 
 msgid "启动时展开菜单"
 msgstr "Expand menu on startup"
@@ -527,7 +844,9 @@ msgid "获取最新版本失败"
 msgstr "Failed to get latest version"
 
 msgid "整合包的游戏版本无效，无法判断是否兼容"
-msgstr "The game version of the modpack is invalid, and compatibility cannot be determined"
+msgstr ""
+"The game version of the modpack is invalid, and compatibility cannot be "
+"determined"
 
 msgid "请先为整合包选择游戏版本"
 msgstr "Please select the game version for the modpack first"
@@ -596,16 +915,19 @@ msgid "检测中..."
 msgstr "Detecting..."
 
 msgid "链接格式错误，请输入有效的[b]http[/b]或[b]https[/b]链接"
-msgstr "Incorrect link format, please enter a valid [b]http[/b] or [b]https[/b] link"
+msgstr ""
+"Incorrect link format, please enter a valid [b]http[/b] or [b]https[/b] link"
 
 msgid "返回内容解析成功，但版本列表为空"
 msgstr "The content was successfully parsed, but the version list is empty"
 
 msgid "检测成功，链接可访问且返回了有效内容"
-msgstr "Detection successful, the link is accessible and returned valid content"
+msgstr ""
+"Detection successful, the link is accessible and returned valid content"
 
 msgid "连接超时，请检查网络连接或稍后重试"
-msgstr "Connection timed out, please check your network connection or try again later"
+msgstr ""
+"Connection timed out, please check your network connection or try again later"
 
 msgid "返回内容解析失败，接口格式不符合"
 msgstr "Return content parsing failed, api format does not comply"
@@ -633,9 +955,6 @@ msgstr "Failed to extract game: {0}"
 
 msgid "压缩包中的文件路径超出解压目录"
 msgstr "An archive entry points outside the extraction directory."
-
-msgid "[b]{0}[/b] 的账号信息已失效，需要重新登录\n是否尝试强制启动游戏？"
-msgstr "The account information for [b]{0}[/b] has expired and re-login is required.\nWould you like to attempt to force-start the game?"
 
 msgid "无可下载文件"
 msgstr "No downloadable files"
@@ -665,7 +984,8 @@ msgid "确定要删除节点 {0} 吗？"
 msgstr "Are you sure you want to delete node {0}?"
 
 msgid "获取模组列表失败，请检查筛选条件或网络"
-msgstr "Failed to get the mod list. Please check your filters or network connection"
+msgstr ""
+"Failed to get the mod list. Please check your filters or network connection"
 
 msgid "获取在线信息时发生错误"
 msgstr "An error occurred while fetching online information"
@@ -793,8 +1113,12 @@ msgstr "Download cancelled"
 msgid "下载失败，请检查网络连接"
 msgstr "Download failed. Please check your network connection"
 
-msgid "节点数量: {0}\n自定义节点: {1}, 自定义订阅: {2}, 基础订阅: {3}"
-msgstr "Node count: {0}\nCustom nodes: {1}, Custom subscriptions: {2}, Basic subscriptions: {3}"
+msgid ""
+"节点数量: {0}\n"
+"自定义节点: {1}, 自定义订阅: {2}, 基础订阅: {3}"
+msgstr ""
+"Node count: {0}\n"
+"Custom nodes: {1}, Custom subscriptions: {2}, Basic subscriptions: {3}"
 
 msgid "EasyTier 启动异常"
 msgstr "EasyTier startup error"
@@ -869,12 +1193,17 @@ msgid "已下载 {0}%  {1} {2}/s"
 msgstr "Downloaded {0}%  {1} {2}/s"
 
 msgid "无法自动将“{0}”转换为模组ID，因其以数字开头，不符合命名规范"
-msgstr "Cannot automatically convert \"{0}\" to a mod ID because it starts with a digit, which does not follow the naming convention"
+msgstr ""
+"Cannot automatically convert \"{0}\" to a mod ID because it starts with a "
+"digit, which does not follow the naming convention"
 
 msgid "联机"
 msgstr "Multiplayer"
 
-msgid "测\n试\n版"
+msgid ""
+"测\n"
+"试\n"
+"版"
 msgstr "Unstable"
 
 msgid "房主"
@@ -942,3 +1271,27 @@ msgstr "Codec"
 
 msgid "已识别为 {0} 编码"
 msgstr "Detected as {0} encoding"
+
+msgid "已取消"
+msgstr "Cancelled"
+
+msgid "进程 ID：{0}"
+msgstr "Process ID: {0}"
+
+msgid "强制启动"
+msgstr "Force Launch"
+
+msgid "缺少 .NET 运行时，强制启动中"
+msgstr ".NET runtime is missing; forcing launch"
+
+msgid "请重新登录账号，或选择强制启动。"
+msgstr "Please log in again, or choose to force launch."
+
+msgid "账号验证失败，强制启动中"
+msgstr "Account validation failed; forcing launch"
+
+msgid "账号验证超时，强制启动中"
+msgstr "Account validation timed out; forcing launch"
+
+msgid "无法验证账号，强制启动中"
+msgstr "Unable to validate account; forcing launch"

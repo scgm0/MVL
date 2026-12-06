@@ -18,7 +18,6 @@ public sealed record LaunchChoiceRequest {
 
 	public string Detail { get; init; } = string.Empty;
 
-	public bool Inline { get; init; }
 
 	public IReadOnlyList<LaunchChoiceOption> Options { get; init; } = [];
 }

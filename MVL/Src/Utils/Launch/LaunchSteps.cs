@@ -38,7 +38,7 @@ public static class LaunchSteps {
 		var config = context.ModpackConfig;
 		if (string.IsNullOrEmpty(config.Path) || !Directory.Exists(config.Path)) {
 			return Task.FromResult(LaunchStepResult.Failed("整合包路径无效",
-				$"路径不存在或不可访问：{config.Path}"));
+				string.Format(TranslationServer.Translate("路径不存在或不可访问：{0}"), config.Path)));
 		}
 
 		var releaseInfo = config.ReleaseInfo;
@@ -49,7 +49,7 @@ public static class LaunchSteps {
 
 		if (string.IsNullOrEmpty(releaseInfo.Path) || !Directory.Exists(releaseInfo.Path)) {
 			return Task.FromResult(LaunchStepResult.Failed("游戏目录无效",
-				$"游戏目录不存在：{releaseInfo.Path}"));
+				string.Format(TranslationServer.Translate("游戏目录不存在：{0}"), releaseInfo.Path)));
 		}
 
 		context.ReleaseInfo = releaseInfo;
@@ -57,7 +57,7 @@ public static class LaunchSteps {
 		context.DataPath = config.Path;
 		return Task.FromResult(LaunchStepResult.Success(
 			$"{config.ModpackName.GetText()} / {releaseInfo.Version.ShortGameVersion}",
-			$"游戏目录：{releaseInfo.Path}"));
+			string.Format(TranslationServer.Translate("游戏目录：{0}"), releaseInfo.Path)));
 	}
 
 	static private Task<LaunchStepResult> ValidateGameFilesAsync(
@@ -71,14 +71,10 @@ public static class LaunchSteps {
 
 		if (missing.Length > 0) {
 			return Task.FromResult(LaunchStepResult.Failed("游戏文件不完整",
-				$"缺少文件：{string.Join(", ", missing)}"));
+				string.Format(TranslationServer.Translate("缺少文件：{0}"), string.Join(", ", missing))));
 		}
 
-		var assetsPath = Path.Combine(context.GamePath, "assets");
-		var detail = Directory.Exists(assetsPath)
-			? $"游戏目录：{context.GamePath}"
-			: $"游戏目录：{context.GamePath}\n未找到 assets 目录，游戏可能会自行创建。";
-
+		var detail = string.Format(TranslationServer.Translate("游戏目录：{0}"), context.GamePath);
 		return Task.FromResult(LaunchStepResult.Success("游戏程序集完整", detail));
 	}
 
@@ -103,22 +99,22 @@ public static class LaunchSteps {
 			if (missing.Count == 0) {
 				Log.Info("启动前模组依赖检查通过");
 				var successDetail = attemptedDownload
-					? "下载依赖后已重新检查模组依赖。"
-					: $"已检查 {config.Mods.Count} 个模组。";
+					? "下载依赖后已重新检查模组依赖。".ToString()
+					: string.Format(TranslationServer.Translate("已检查 {0} 个模组。"), config.Mods.Count);
 				return LaunchStepResult.Success("模组依赖完整", successDetail);
 			}
 
 			Log.Warn($"启动前发现 {missing.Count} 个缺失依赖: {string.Join(", ", missing.Select(item => item.Dependency.ModId))}");
 			var detail = BuildMissingDependencyDetail(missing);
 			if (attemptedDownload) {
-				detail += "\n\n下载依赖后仍缺少依赖，请确认下载已完成并重新检测。";
+				detail += "\n\n" + TranslationServer.Translate("下载依赖后仍缺少依赖，请确认下载已完成并重新检测。");
 			}
 
-			context.Report?.Invoke(LaunchStage.Warning, $"缺少 {missing.Count} 个依赖模组", detail);
+			context.Report?.Invoke(LaunchStage.Warning,
+				string.Format(TranslationServer.Translate("缺少 {0} 个依赖模组"), missing.Count), detail);
 			var choice = await prompt.AskAsync(new LaunchChoiceRequest {
-				Message = $"检测到 {missing.Count} 个缺失的依赖模组。",
+				Message = string.Format(TranslationServer.Translate("检测到 {0} 个缺失的依赖模组。"), missing.Count),
 				Detail = detail,
-				Inline = true,
 				Options = [
 					new(LaunchChoice.CompleteDependencies, "下载依赖", true),
 					new(LaunchChoice.IgnoreOnce, "忽略")
@@ -128,15 +124,16 @@ public static class LaunchSteps {
 			switch (choice) {
 				case LaunchChoice.CompleteDependencies:
 					attemptedDownload = true;
-					context.Report?.Invoke(LaunchStage.Running, "正在获取依赖模组信息...",
-						"正在从 ModDB 查询与当前游戏版本兼容的依赖版本。");
+					context.Report?.Invoke(LaunchStage.Running,
+						"正在获取依赖模组信息...", string.Empty);
 					var opened = await OpenDependencyDownloadAsync(context, missing
 						.Select(item => item.Dependency)
 						.ToArray(), cancellationToken);
 					if (!opened) {
 						var names = string.Join("、", missing.Select(item => item.Dependency.ModId));
 						return LaunchStepResult.Failed("未找到可下载的依赖版本",
-							$"ModDB 中没有找到以下依赖与当前游戏版本兼容的版本：{names}\n请检查网络连接，或手动下载后重试。");
+							string.Format(TranslationServer.Translate("ModDB 中没有找到以下依赖与当前游戏版本兼容的版本：{0}"), names) +
+							"\n" + TranslationServer.Translate("请检查网络连接，或手动下载后重试。"));
 					}
 
 					break;
@@ -146,8 +143,7 @@ public static class LaunchSteps {
 						context.IgnoredDependencies.Add(item.Dependency.ModId);
 					}
 
-					return LaunchStepResult.Warning("已忽略缺失依赖",
-						detail + "\n\n本次启动将继续。");
+					return LaunchStepResult.Warning("已忽略缺失依赖", detail);
 				case LaunchChoice.Cancel:
 					return LaunchStepResult.Cancelled();
 			}
@@ -206,11 +202,13 @@ public static class LaunchSteps {
 
 	static private string BuildMissingDependencyDetail(IEnumerable<MissingDependency> missing) {
 		var builder = new StringBuilder();
-		builder.AppendLine("以下依赖在当前整合包中缺失或版本不足：");
+		builder.AppendLine(TranslationServer.Translate("以下依赖在当前整合包中缺失或版本不足："));
 		foreach (var item in missing) {
-			builder.AppendLine($"• [b]{item.Dependency.ModId}[/b] {item.Dependency.Version}");
+			builder.AppendLine(string.Format(TranslationServer.Translate("• [b]{0}[/b] {1}"),
+				item.Dependency.ModId, item.Dependency.Version));
 			if (item.RequiredBy.Count > 0) {
-				builder.AppendLine($"  需要者：{string.Join("、", item.RequiredBy)}");
+				builder.AppendLine(string.Format(TranslationServer.Translate("  需要者：{0}"),
+					string.Join("、", item.RequiredBy)));
 			}
 		}
 
@@ -348,13 +346,13 @@ public static class LaunchSteps {
 
 			if (check.Success) {
 				return LaunchStepResult.Success(
-					$"已检测到 .NET {requiredVersion.Major} (x64)",
+					string.Format(TranslationServer.Translate("已检测到 .NET {0} (x64)"), requiredVersion.Major),
 					BuildDotNetDetail(check, gameFramework, vsRunFramework));
 			}
 
 			var detail = BuildDotNetDetail(check, gameFramework, vsRunFramework);
 			if (retried) {
-				detail += "\n\n安装完成后如仍未检测到，请重启启动器。";
+				detail += "\n\n" + TranslationServer.Translate("安装完成后如仍未检测到，请重启启动器。");
 			}
 
 			context.Report?.Invoke(LaunchStage.Warning, "缺少可用的 .NET 运行时", detail);
@@ -362,9 +360,10 @@ public static class LaunchSteps {
 				Message = BuildDotNetMessage(check, requiredVersion),
 				Detail = detail,
 				Options = [
-					new(LaunchChoice.Download, $"下载 .NET {requiredVersion.Major} (x64)", true),
+					new(LaunchChoice.Download,
+						string.Format(TranslationServer.Translate("下载 .NET {0} (x64)"), requiredVersion.Major), true),
 					new(LaunchChoice.Retry, "重新检测"),
-					new(LaunchChoice.Continue, "仍要启动"),
+					new(LaunchChoice.Continue, "强制启动"),
 					new(LaunchChoice.Cancel, "取消")
 				]
 			}, cancellationToken);
@@ -378,7 +377,8 @@ public static class LaunchSteps {
 					retried = true;
 					break;
 				case LaunchChoice.Continue:
-					return LaunchStepResult.Warning("缺少 .NET 运行时，用户选择仍要启动", detail);
+					return LaunchStepResult.Warning(
+						"缺少 .NET 运行时，强制启动中", detail);
 				case LaunchChoice.Cancel:
 					return LaunchStepResult.Cancelled();
 			}
@@ -395,7 +395,8 @@ public static class LaunchSteps {
 		}
 
 		if (account.Offline) {
-			return LaunchStepResult.Success("离线账号，跳过验证", $"账号：{account.PlayerName}");
+			return LaunchStepResult.Success("离线账号，跳过验证",
+				string.Format(TranslationServer.Translate("账号：{0}"), account.PlayerName));
 		}
 
 		while (true) {
@@ -407,18 +408,19 @@ public static class LaunchSteps {
 				timeout.CancelAfter(AccountValidationTimeout);
 				var valid = await Main.ValidateSessionKeyWithServer(account).WaitAsync(timeout.Token);
 				if (valid) {
-					return LaunchStepResult.Success("账号验证成功", $"账号：{account.PlayerName}");
+					return LaunchStepResult.Success("账号验证成功",
+						string.Format(TranslationServer.Translate("账号：{0}"), account.PlayerName));
 				}
 
 				var choice = await AskAccountAsync(prompt, cancellationToken,
-					$"账号 [b]{account.PlayerName}[/b] 的登录状态已失效。",
-					"请重新登录账号，或选择仍要启动。");
+					string.Format(TranslationServer.Translate("账号 [b]{0}[/b] 的登录状态已失效。"), account.PlayerName),
+					"请重新登录账号，或选择强制启动。");
 				switch (choice) {
 					case LaunchChoice.Retry:
 						continue;
 					case LaunchChoice.Continue:
-						return LaunchStepResult.Warning("账号验证失败，用户选择仍要启动",
-							$"账号：{account.PlayerName}\n登录状态无效。");
+						return LaunchStepResult.Warning("账号验证失败，强制启动中",
+							string.Format(TranslationServer.Translate("账号：{0}\n登录状态无效。"), account.PlayerName));
 					case LaunchChoice.Cancel:
 						return LaunchStepResult.Cancelled();
 				}
@@ -430,7 +432,7 @@ public static class LaunchSteps {
 					case LaunchChoice.Retry:
 						continue;
 					case LaunchChoice.Continue:
-						return LaunchStepResult.Warning("账号验证超时，用户选择仍要启动");
+						return LaunchStepResult.Warning("账号验证超时，强制启动中");
 					case LaunchChoice.Cancel:
 						return LaunchStepResult.Cancelled();
 				}
@@ -438,13 +440,14 @@ public static class LaunchSteps {
 				Log.Error("验证账号失败", exception);
 				var choice = await AskAccountAsync(prompt, cancellationToken,
 					"无法验证账号登录状态。",
-					$"网络请求失败：{exception.Message}");
+					string.Format(TranslationServer.Translate("网络请求失败：{0}"), exception.Message));
 				switch (choice) {
 					case LaunchChoice.Retry:
 						continue;
 					case LaunchChoice.Continue:
-						return LaunchStepResult.Warning("无法验证账号，用户选择仍要启动",
-							$"账号：{account.PlayerName}\n{exception.Message}");
+						return LaunchStepResult.Warning("无法验证账号，强制启动中",
+							string.Format(TranslationServer.Translate("账号：{0}\n{1}"), account.PlayerName,
+								exception.Message));
 					case LaunchChoice.Cancel:
 						return LaunchStepResult.Cancelled();
 				}
@@ -462,7 +465,7 @@ public static class LaunchSteps {
 			Detail = detail,
 			Options = [
 				new(LaunchChoice.Retry, "重试", true),
-				new(LaunchChoice.Continue, "仍要启动"),
+				new(LaunchChoice.Continue, "强制启动"),
 				new(LaunchChoice.Cancel, "取消")
 			]
 		}, cancellationToken);
@@ -474,10 +477,12 @@ public static class LaunchSteps {
 		try {
 			GameLaunchService.Prepare(context);
 			return Task.FromResult(LaunchStepResult.Success("启动环境已准备",
-				$"临时目录：{context.TempDir}\n主程序集：{context.MainAssembly}\n启动命令：{context.Command}"));
+				string.Format(TranslationServer.Translate("临时目录：{0}\n主程序集：{1}\n启动命令：{2}"),
+					context.TempDir, context.MainAssembly, context.Command)));
 		} catch (Exception exception) {
 			Log.Error("准备启动环境失败", exception);
-			return Task.FromResult(LaunchStepResult.Failed("准备启动环境失败", exception.Message));
+			return Task.FromResult(LaunchStepResult.Failed(
+				"准备启动环境失败", exception.Message));
 		}
 	}
 
@@ -496,12 +501,13 @@ public static class LaunchSteps {
 		try {
 			await launchProcess.InitializedTask.WaitAsync(InitializationTimeout, cancellationToken);
 			return LaunchStepResult.Success("游戏进程已启动",
-				$"已等待 VSRun 完成初始化。\n进程 ID：{launchProcess.Process.Id}");
+				string.Format(TranslationServer.Translate("进程 ID：{0}"), launchProcess.Process.Id));
 		} catch (TimeoutException) {
 			launchProcess.Dispose();
 			context.LaunchProcess = null;
 			return LaunchStepResult.Failed("等待游戏初始化超时",
-				$"超过 {InitializationTimeout.TotalSeconds:F0} 秒仍未收到 VSRun 初始化完成信号。");
+				string.Format(TranslationServer.Translate("超过 {0} 秒仍未收到 VSRun 初始化完成信号。"),
+					InitializationTimeout.TotalSeconds.ToString("F0")));
 		} catch (OperationCanceledException) {
 			launchProcess.Dispose();
 			context.LaunchProcess = null;
@@ -521,56 +527,71 @@ public static class LaunchSteps {
 			return Task.FromResult(LaunchStepResult.Failed("未获取到游戏进程"));
 		}
 
-		return Task.FromResult(LaunchStepResult.Success("启动成功", "启动器将最小化到后台。"));
+		return Task.FromResult(LaunchStepResult.Success("启动成功"));
 	}
 
 	static private string BuildDotNetMessage(DotNetCheckResult check, Version requiredVersion) {
 		if (check.IsX64 == false) {
-			return $"检测到 dotnet，但不是 x64 架构。游戏需要 .NET {requiredVersion.Major} (x64)。";
+			return string.Format(
+				TranslationServer.Translate("检测到 dotnet，但不是 x64 架构。游戏需要 .NET {0} (x64)。"),
+				requiredVersion.Major);
 		}
 
 		if (string.IsNullOrEmpty(check.RawInfo)) {
-			return $"未找到可用的 dotnet 命令。游戏需要 .NET {requiredVersion.Major} (x64)。";
+			return string.Format(
+				TranslationServer.Translate("未找到可用的 dotnet 命令。游戏需要 .NET {0} (x64)。"),
+				requiredVersion.Major);
 		}
 
 		if (check.InstalledRuntimes.Count > 0) {
-			return $"已安装 .NET 运行时，但缺少 {requiredVersion.Major}.x (x64)。";
+			return string.Format(
+				TranslationServer.Translate("已安装 .NET 运行时，但缺少 {0}.x (x64)。"),
+				requiredVersion.Major);
 		}
 
-		return $"未检测到 .NET {requiredVersion.Major} (x64) 运行时。";
+		return string.Format(TranslationServer.Translate("未检测到 .NET {0} (x64) 运行时。"),
+			requiredVersion.Major);
 	}
 
 	static private string BuildDotNetDetail(DotNetCheckResult check, Version gameFramework, Version vsRunFramework) {
 		var builder = new StringBuilder();
-		builder.AppendLine("[b]游戏目标框架:[/b] .NET " + FormatVersion(gameFramework));
-		builder.AppendLine("[b]VSRun 目标框架:[/b] .NET " + FormatVersion(vsRunFramework));
-		builder.AppendLine($"[b]最终需要:[/b] .NET {check.RequiredVersion.Major} (x64)");
-		builder.AppendLine($"[b]dotnet 路径:[/b] {(string.IsNullOrEmpty(check.DotNetPath) ? "未找到" : check.DotNetPath)}");
-		builder.AppendLine($"[b]架构检测:[/b] {(check.IsX64 switch { true => "x64", false => "非 x64", null => "无法检测" })}");
+		builder.AppendLine(string.Format(TranslationServer.Translate("[b]游戏目标框架:[/b] .NET {0}"),
+			FormatVersion(gameFramework)));
+		builder.AppendLine(string.Format(TranslationServer.Translate("[b]VSRun 目标框架:[/b] .NET {0}"),
+			FormatVersion(vsRunFramework)));
+		builder.AppendLine(string.Format(TranslationServer.Translate("[b]最终需要:[/b] .NET {0} (x64)"),
+			check.RequiredVersion.Major));
+		builder.AppendLine(string.Format(TranslationServer.Translate("[b]dotnet 路径:[/b] {0}"),
+			string.IsNullOrEmpty(check.DotNetPath) ? TranslationServer.Translate("未找到").ToString() : check.DotNetPath));
+		builder.AppendLine(string.Format(TranslationServer.Translate("[b]架构检测:[/b] {0}"),
+			check.IsX64 switch {
+				true => "x64",
+				false => TranslationServer.Translate("非 x64"),
+				null => TranslationServer.Translate("无法检测")
+			}));
 
 		if (check.InstalledRuntimes.Count == 0) {
-			builder.AppendLine("[b]已安装 Microsoft.NETCore.App:[/b] 未检测到");
+			builder.AppendLine(TranslationServer.Translate("[b]已安装 Microsoft.NETCore.App:[/b] 未检测到"));
 		} else {
-			builder.AppendLine("[b]已安装 Microsoft.NETCore.App:[/b]");
+			builder.AppendLine(TranslationServer.Translate("[b]已安装 Microsoft.NETCore.App:[/b]"));
 			foreach (var runtime in check.InstalledRuntimes) {
 				builder.AppendLine("  • " + runtime);
 			}
 		}
 
 		if (check.MatchingRuntimes.Count > 0) {
-			builder.AppendLine("[b]匹配的运行时:[/b] " + string.Join(", ", check.MatchingRuntimes));
+			builder.AppendLine(string.Format(TranslationServer.Translate("[b]匹配的运行时:[/b] {0}"),
+				string.Join(", ", check.MatchingRuntimes)));
 		}
 
 		if (!string.IsNullOrEmpty(check.FailureReason)) {
-			builder.AppendLine($"[b]检测结果:[/b] {check.FailureReason}");
+			builder.AppendLine(string.Format(TranslationServer.Translate("[b]检测结果:[/b] {0}"),
+				check.FailureReason));
 		}
 
-		builder.AppendLine();
-		builder.AppendLine("[i]启动器本身是独立运行程序，不依赖系统 .NET。[/i]");
-		builder.AppendLine("[i]该运行时仅用于启动游戏与 VSRun。[/i]");
 		return builder.ToString().TrimEnd();
 	}
 
 	static private string FormatVersion(Version version) =>
-		version.Major > 0 ? $"{version.Major}.{version.Minor}" : "未知";
+		version.Major > 0 ? $"{version.Major}.{version.Minor}" : TranslationServer.Translate("未知").ToString();
 }
