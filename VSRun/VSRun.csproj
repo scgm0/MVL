@@ -38,6 +38,6 @@
     </ItemGroup>
 
     <ItemGroup>
-      <PackageReference Include="Lib.Harmony" Version="3.0.0-rc.5" />
+      <PackageReference Include="Lib.Harmony" Version="3.0.0-rc.10" />
     </ItemGroup>
 </Project>
