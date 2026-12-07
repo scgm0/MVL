@@ -10,7 +10,7 @@
         <LangVersion>preview</LangVersion>
         <InvariantGlobalization>true</InvariantGlobalization>
         <OptimizationPreference>Size</OptimizationPreference>
-        <InformationalVersion>1.1.1-dev</InformationalVersion>
+        <InformationalVersion>1.1.1</InformationalVersion>
         <Features>$(Features);runtime-async=on</Features>
     </PropertyGroup>
 
